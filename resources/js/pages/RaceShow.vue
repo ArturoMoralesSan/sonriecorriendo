@@ -19,15 +19,20 @@ import {
 } from 'lucide-vue-next';
 import {
     computed,
+    nextTick,
     onBeforeUnmount,
+    onMounted,
     ref,
+    watch,
 } from 'vue';
 
+import AddToCalendar from '@/components/landing/AddToCalendar.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 import RaceCountdown from '@/components/landing/RaceCountdown.vue';
 import RaceDiscountCheck from '@/components/landing/RaceDiscountCheck.vue';
 import { formatDiscountAmount } from '@/lib/discountAmount';
+import { vReveal } from '@/lib/reveal';
 
 const {
     race,
@@ -435,6 +440,65 @@ const galleryImages = computed(() => {
     return race.gallery ?? [];
 });
 
+/*
+ * Carga progresiva de la galería: se pintan GALLERY_BATCH fotos y,
+ * conforme el usuario baja y llega al final, se agregan más.
+ */
+const GALLERY_BATCH = 12;
+const galleryVisibleCount = ref(GALLERY_BATCH);
+const gallerySentinel = ref<HTMLElement | null>(null);
+let galleryObserver: IntersectionObserver | null = null;
+
+const visibleGallery = computed(() =>
+    galleryImages.value.slice(0, galleryVisibleCount.value),
+);
+
+const hasMoreGallery = computed(
+    () => galleryVisibleCount.value < galleryImages.value.length,
+);
+
+const loadMoreGallery = () => {
+    galleryVisibleCount.value = Math.min(
+        galleryVisibleCount.value + GALLERY_BATCH,
+        galleryImages.value.length,
+    );
+};
+
+onMounted(() => {
+    if (!('IntersectionObserver' in window)) {
+        galleryVisibleCount.value = galleryImages.value.length;
+
+        return;
+    }
+
+    galleryObserver = new IntersectionObserver(
+        (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                loadMoreGallery();
+            }
+        },
+        { rootMargin: '0px 0px 400px 0px' },
+    );
+
+    watch(
+        gallerySentinel,
+        (el, previous) => {
+            if (previous) {
+                galleryObserver?.unobserve(previous);
+            }
+
+            if (el) {
+                galleryObserver?.observe(el);
+            }
+        },
+        { immediate: true },
+    );
+});
+
+onBeforeUnmount(() => {
+    galleryObserver?.disconnect();
+});
+
 const selectedGalleryImage = computed(() => {
     if (selectedGalleryIndex.value === null) {
         return null;
@@ -445,6 +509,13 @@ const selectedGalleryImage = computed(() => {
             selectedGalleryIndex.value
         ] ?? null
     );
+});
+
+watch(selectedGalleryIndex, async (index) => {
+    if (index !== null && index >= galleryVisibleCount.value) {
+        galleryVisibleCount.value = index + 1;
+        await nextTick();
+    }
 });
 
 const openGalleryImage = (
@@ -712,6 +783,19 @@ onBeforeUnmount(() => {
                                 :results-url="race.results_url"
                             />
 
+                            <AddToCalendar
+                                :slug="race.slug"
+                                :name="race.name"
+                                :event-date="race.event_date"
+                                :start-time="race.start_time"
+                                :end-time="race.end_time"
+                                :location="race.location"
+                                :address="race.address"
+                                :city="race.city"
+                                :state="race.state"
+                                :status="race.status"
+                            />
+
                             <a
                                 v-if="hasDiscount && isRegistrationOpen"
                                 href="#descuento"
@@ -735,7 +819,7 @@ onBeforeUnmount(() => {
             <!-- RESUMEN -->
             <section class="race-summary">
                 <div class="race-container">
-                    <div class="race-summary-grid">
+                    <div v-reveal class="race-summary-grid">
                         <div class="race-summary-card">
                             <CalendarDays :size="24" />
 
@@ -806,7 +890,7 @@ onBeforeUnmount(() => {
             <!-- DETALLES GENERALES -->
             <section class="race-section">
                 <div class="race-container">
-                    <div class="race-section-heading">
+                    <div v-reveal class="race-section-heading">
                         <span class="race-section-kicker">
                             Conoce el evento
                         </span>
@@ -894,7 +978,7 @@ onBeforeUnmount(() => {
                 class="race-section"
             >
                 <div class="race-container">
-                    <div class="race-section-heading">
+                    <div v-reveal class="race-section-heading">
                         <span class="race-section-kicker">
                             Conoce tu kit
                         </span>
@@ -913,6 +997,7 @@ onBeforeUnmount(() => {
                         <button
                             v-for="(image, index) in getKitImages()"
                             :key="image.id ?? index"
+                            v-reveal="(index % 4) * 80"
                             type="button"
                             class="race-gallery-item race-gallery-button"
                             :aria-label="`Abrir imagen del kit ${index + 1}`"
@@ -973,7 +1058,7 @@ onBeforeUnmount(() => {
                 class="race-section race-section-light"
             >
                 <div class="race-container">
-                    <div class="race-section-heading">
+                    <div v-reveal class="race-section-heading">
                         <span class="race-section-kicker">
                             Elige tu reto
                         </span>
@@ -988,8 +1073,9 @@ onBeforeUnmount(() => {
 
                     <div class="distance-grid">
                         <article
-                            v-for="distance in race.distances"
+                            v-for="(distance, distanceIndex) in race.distances"
                             :key="distance.id"
+                            v-reveal="(distanceIndex % 3) * 100"
                             class="distance-card"
                         >
                             <div class="distance-card-top">
@@ -1304,7 +1390,7 @@ onBeforeUnmount(() => {
                 class="race-section race-section-light"
             >
                 <div class="race-container">
-                    <div class="race-section-heading">
+                    <div v-reveal class="race-section-heading">
                         <span class="race-section-kicker">
                             Vive la experiencia
                         </span>
@@ -1319,8 +1405,9 @@ onBeforeUnmount(() => {
 
                     <div class="race-gallery-grid">
                         <button
-                            v-for="(image, index) in race.gallery"
+                            v-for="(image, index) in visibleGallery"
                             :key="image.id ?? index"
+                            v-reveal="(index % 4) * 80"
                             type="button"
                             class="race-gallery-item race-gallery-button"
                             :aria-label="`Abrir imagen ${index + 1}`"
@@ -1363,6 +1450,20 @@ onBeforeUnmount(() => {
                             </span>
                         </button>
                     </div>
+
+                    <div
+                        v-if="hasMoreGallery"
+                        ref="gallerySentinel"
+                        class="race-gallery-more"
+                    >
+                        <button
+                            type="button"
+                            class="race-gallery-more-button"
+                            @click="loadMoreGallery"
+                        >
+                            Ver más fotos
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -1372,7 +1473,7 @@ onBeforeUnmount(() => {
                 class="race-section"
             >
                 <div class="race-container">
-                    <div class="results-card">
+                    <div v-reveal class="results-card">
                         <div class="results-icon">
                             <Trophy :size="30" />
                         </div>
@@ -1450,7 +1551,7 @@ onBeforeUnmount(() => {
             <!-- CTA -->
             <section class="race-cta">
                 <div class="race-container">
-                    <div class="race-cta-content">
+                    <div v-reveal class="race-cta-content">
                         <div>
                             <span>
                                 {{ race.name }}
@@ -1668,6 +1769,34 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.race-gallery-more {
+    display: flex;
+    justify-content: center;
+
+    margin-top: 28px;
+}
+
+.race-gallery-more-button {
+    padding: 11px 22px;
+
+    border: 1px solid #cfe3f3;
+    border-radius: 999px;
+
+    background: #fff;
+
+    color: #1769a8;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.race-gallery-more-button:hover {
+    background: #eef6fc;
+}
+
 /*
 |--------------------------------------------------------------------------
 | BOTONES DE GALERÍA

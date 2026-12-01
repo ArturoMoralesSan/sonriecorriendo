@@ -23,6 +23,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MercadoPagoController;
+use App\Http\Controllers\RaceCalendarController;
 use App\Http\Controllers\RaceDiscountCheckController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,9 @@ Route::get('/carreras', [HomeController::class, 'races'])
 
 Route::get('/carreras/{slug}', [HomeController::class, 'race'])
     ->name('races.show');
+
+Route::get('/carreras/{slug}/calendario.ics', RaceCalendarController::class)
+    ->name('races.calendar');
 
 Route::post('/carreras/{slug}/descuento', RaceDiscountCheckController::class)
     ->middleware('throttle:10,1')
