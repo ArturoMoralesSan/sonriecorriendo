@@ -273,6 +273,8 @@ onBeforeUnmount(() => {
                 <div class="hero-bottom"></div>
             </section>
 
+            <slot name="before-gallery" />
+
             <section class="gallery-section">
                 <div class="gallery-container">
                     <div

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Image } from 'lucide-vue-next';
 
-import ImageGallery from '@/Components/Admin/ImageGallery.vue';
+import ImageGallery from '@/components/admin/ImageGallery.vue';
 
 interface KitImageForm {
     id: number | null;

@@ -11,6 +11,7 @@ use App\Models\Sponsor;
 use Carbon\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\AboutPage;
 use App\Models\Route;
 
 class HomeController extends Controller
@@ -362,6 +363,18 @@ class HomeController extends Controller
 
         return Inertia::render('Results', [
             'banners' => $banners,
+        ]);
+    }
+
+    /**
+     * Página pública "Acerca".
+     */
+    public function about(): Response
+    {
+        $page = AboutPage::current()->load('images');
+
+        return Inertia::render('About', [
+            'page' => $page->only(['title', 'text', 'hashtag', 'images']),
         ]);
     }
 

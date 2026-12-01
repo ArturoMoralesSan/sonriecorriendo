@@ -14,6 +14,8 @@ import {
 import { ref } from 'vue';
 
 import ImageGallery from '@/components/admin/ImageGallery.vue';
+import RouteDetailEditor from '@/components/admin/RouteDetailEditor.vue';
+import { detailPayload, makeDetailForm } from '@/lib/routeDetail';
 import admin from '@/routes/admin';
 
 interface SelectedMediaItem {
@@ -28,6 +30,8 @@ interface SelectedMediaItem {
 }
 
 const selectedMedia = ref<SelectedMediaItem[]>([]);
+
+const detail = ref(makeDetailForm());
 
 const form = useForm<{
     title: string;
@@ -88,7 +92,12 @@ function handleGalleryAdd(
 function submit(): void {
     syncMedia();
 
-    form.post(
+    form
+        .transform((data) => ({
+            ...data,
+            ...detailPayload(detail.value),
+        }))
+        .post(
         admin.routes.store().url,
         {
             forceFormData: true,
@@ -311,6 +320,13 @@ defineOptions({
                 </div>
             </div>
         </section>
+
+        <!-- DETALLE DE LA RUTA -->
+
+        <RouteDetailEditor
+            v-model="detail"
+            :errors="form.errors"
+        />
 
         <!-- =================================================
              MULTIMEDIA

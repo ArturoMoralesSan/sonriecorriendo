@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import MediaGalleryPage from '@/components/landing/MediaGalleryPage.vue';
+import RouteDetail from '@/components/landing/RouteDetail.vue';
+import type { RouteDetailFields } from '@/lib/routeDetail';
 
 defineProps<{
-    route: {
+    route: RouteDetailFields & {
         id: number;
         title: string;
         description: string | null;
@@ -21,5 +23,9 @@ defineProps<{
 </script>
 
 <template>
-    <MediaGalleryPage :route="route" />
+    <MediaGalleryPage :route="route">
+        <template #before-gallery>
+            <RouteDetail :route="route" />
+        </template>
+    </MediaGalleryPage>
 </template>

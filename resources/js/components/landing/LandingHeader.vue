@@ -432,6 +432,16 @@ onBeforeUnmount(() => {
                     Clubes
                 </Link>
 
+                <Link
+                    href="/acerca"
+                    class="landing-nav-link"
+                    :class="{ active: isActive('/acerca') }"
+                    :aria-current="isActive('/acerca') ? 'page' : undefined"
+                    @click="menuOpen = false"
+                >
+                    Acerca
+                </Link>
+
                 <div class="landing-mobile-auth">
                     <template v-if="page.props.auth.user">
                         <Link

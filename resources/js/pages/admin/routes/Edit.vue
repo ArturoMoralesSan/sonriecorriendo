@@ -17,6 +17,9 @@ import {
 import { ref } from 'vue';
 
 import ImageGallery from '@/components/admin/ImageGallery.vue';
+import RouteDetailEditor from '@/components/admin/RouteDetailEditor.vue';
+import type { RouteDetailFields } from '@/lib/routeDetail';
+import { detailPayload, makeDetailForm } from '@/lib/routeDetail';
 import admin from '@/routes/admin';
 
 interface RouteMedia {
@@ -28,7 +31,7 @@ interface RouteMedia {
     sort_order: number;
 }
 
-interface RouteItem {
+interface RouteItem extends RouteDetailFields {
     id: number;
     title: string;
     description: string | null;
@@ -99,6 +102,8 @@ const selectedMedia = ref<SelectedMediaItem[]>(
 | Se usan exclusivamente para identificar cuáles archivos existentes
 | fueron retirados expresamente de la galería.
 */
+
+const detail = ref(makeDetailForm(props.route));
 
 const originalMediaIds = ref<number[]>(
     (props.route.media ?? []).map((media) => media.id),
@@ -229,6 +234,7 @@ function submit(): void {
     form
         .transform((data) => ({
             ...data,
+            ...detailPayload(detail.value),
             _method: 'PUT',
         }))
         .post(
@@ -443,6 +449,13 @@ defineOptions({
                 </div>
             </div>
         </section>
+
+        <!-- DETALLE DE LA RUTA -->
+
+        <RouteDetailEditor
+            v-model="detail"
+            :errors="form.errors"
+        />
 
         <!-- MULTIMEDIA -->
 

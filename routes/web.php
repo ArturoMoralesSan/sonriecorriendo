@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AboutPageController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\ClubController;
@@ -99,6 +100,9 @@ Route::get('/clubes', [HomeController::class, 'clubs'])
 Route::get('/clubes/{slug}', [HomeController::class, 'club'])
     ->name('clubs.show');
 
+Route::get('/acerca', [HomeController::class, 'about'])
+    ->name('about');
+
 Route::get('/rutas', [HomeController::class, 'routes'])
     ->name('routes.index');
 
@@ -183,14 +187,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('users', UserController::class)
-            ->middleware([
-                'index' => 'permission:users.view',
-                'create' => 'permission:users.create',
-                'store' => 'permission:users.create',
-                'edit' => 'permission:users.edit',
-                'update' => 'permission:users.edit',
-                'destroy' => 'permission:users.delete',
-            ]);
+            ->middlewareFor('index', 'permission:users.view')
+            ->middlewareFor('show', 'permission:users.view')
+            ->middlewareFor('create', 'permission:users.create')
+            ->middlewareFor('store', 'permission:users.create')
+            ->middlewareFor('edit', 'permission:users.edit')
+            ->middlewareFor('update', 'permission:users.edit')
+            ->middlewareFor('destroy', 'permission:users.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -199,14 +202,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('roles', RoleController::class)
-            ->middleware([
-                'index' => 'permission:roles.view',
-                'create' => 'permission:roles.create',
-                'store' => 'permission:roles.create',
-                'edit' => 'permission:roles.edit',
-                'update' => 'permission:roles.edit',
-                'destroy' => 'permission:roles.delete',
-            ]);
+            ->middlewareFor('index', 'permission:roles.view')
+            ->middlewareFor('show', 'permission:roles.view')
+            ->middlewareFor('create', 'permission:roles.create')
+            ->middlewareFor('store', 'permission:roles.create')
+            ->middlewareFor('edit', 'permission:roles.edit')
+            ->middlewareFor('update', 'permission:roles.edit')
+            ->middlewareFor('destroy', 'permission:roles.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -215,14 +217,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('permissions', PermissionController::class)
-            ->middleware([
-                'index' => 'permission:permissions.view',
-                'create' => 'permission:permissions.create',
-                'store' => 'permission:permissions.create',
-                'edit' => 'permission:permissions.edit',
-                'update' => 'permission:permissions.edit',
-                'destroy' => 'permission:permissions.delete',
-            ]);
+            ->middlewareFor('index', 'permission:permissions.view')
+            ->middlewareFor('show', 'permission:permissions.view')
+            ->middlewareFor('create', 'permission:permissions.create')
+            ->middlewareFor('store', 'permission:permissions.create')
+            ->middlewareFor('edit', 'permission:permissions.edit')
+            ->middlewareFor('update', 'permission:permissions.edit')
+            ->middlewareFor('destroy', 'permission:permissions.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -232,14 +233,12 @@ Route::middleware(['auth', 'verified'])
 
         Route::resource('payment-methods', PaymentMethodController::class)
             ->except(['show'])
-            ->middleware([
-                'index' => 'permission:payment-methods.view',
-                'create' => 'permission:payment-methods.create',
-                'store' => 'permission:payment-methods.create',
-                'edit' => 'permission:payment-methods.edit',
-                'update' => 'permission:payment-methods.edit',
-                'destroy' => 'permission:payment-methods.delete',
-            ]);
+            ->middlewareFor('index', 'permission:payment-methods.view')
+            ->middlewareFor('create', 'permission:payment-methods.create')
+            ->middlewareFor('store', 'permission:payment-methods.create')
+            ->middlewareFor('edit', 'permission:payment-methods.edit')
+            ->middlewareFor('update', 'permission:payment-methods.edit')
+            ->middlewareFor('destroy', 'permission:payment-methods.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -248,15 +247,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('races', RaceController::class)
-            ->middleware([
-                'index' => 'permission:races.view',
-                'create' => 'permission:races.create',
-                'store' => 'permission:races.create',
-                'show' => 'permission:races.view',
-                'edit' => 'permission:races.edit',
-                'update' => 'permission:races.edit',
-                'destroy' => 'permission:races.delete',
-            ]);
+            ->middlewareFor('index', 'permission:races.view')
+            ->middlewareFor('create', 'permission:races.create')
+            ->middlewareFor('store', 'permission:races.create')
+            ->middlewareFor('show', 'permission:races.view')
+            ->middlewareFor('edit', 'permission:races.edit')
+            ->middlewareFor('update', 'permission:races.edit')
+            ->middlewareFor('destroy', 'permission:races.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -265,15 +262,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('sponsors', SponsorController::class)
-            ->middleware([
-                'index' => 'permission:sponsors.view',
-                'create' => 'permission:sponsors.create',
-                'store' => 'permission:sponsors.create',
-                'show' => 'permission:sponsors.view',
-                'edit' => 'permission:sponsors.edit',
-                'update' => 'permission:sponsors.edit',
-                'destroy' => 'permission:sponsors.delete',
-            ]);
+            ->middlewareFor('index', 'permission:sponsors.view')
+            ->middlewareFor('create', 'permission:sponsors.create')
+            ->middlewareFor('store', 'permission:sponsors.create')
+            ->middlewareFor('show', 'permission:sponsors.view')
+            ->middlewareFor('edit', 'permission:sponsors.edit')
+            ->middlewareFor('update', 'permission:sponsors.edit')
+            ->middlewareFor('destroy', 'permission:sponsors.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -348,12 +343,10 @@ Route::middleware(['auth', 'verified'])
             ->parameters([
                 'checklist' => 'checklistItem',
             ])
-            ->middleware([
-                'index' => 'permission:races.view',
-                'store' => 'permission:races.edit',
-                'update' => 'permission:races.edit',
-                'destroy' => 'permission:races.edit',
-            ]);
+            ->middlewareFor('index', 'permission:races.view')
+            ->middlewareFor('store', 'permission:races.edit')
+            ->middlewareFor('update', 'permission:races.edit')
+            ->middlewareFor('destroy', 'permission:races.edit');
 
         /*
         |--------------------------------------------------------------------------
@@ -400,12 +393,10 @@ Route::middleware(['auth', 'verified'])
             ->parameters([
                 'expenses' => 'expense',
             ])
-            ->middleware([
-                'index' => 'permission:races.view',
-                'store' => 'permission:races.edit',
-                'update' => 'permission:races.edit',
-                'destroy' => 'permission:races.edit',
-            ]);
+            ->middlewareFor('index', 'permission:races.view')
+            ->middlewareFor('store', 'permission:races.edit')
+            ->middlewareFor('update', 'permission:races.edit')
+            ->middlewareFor('destroy', 'permission:races.edit');
 
         /*
         |--------------------------------------------------------------------------
@@ -460,12 +451,10 @@ Route::middleware(['auth', 'verified'])
             ->parameters([
                 'gallery' => 'gallery',
             ])
-            ->middleware([
-                'index' => 'permission:races.view',
-                'store' => 'permission:races.edit',
-                'update' => 'permission:races.edit',
-                'destroy' => 'permission:races.edit',
-            ]);
+            ->middlewareFor('index', 'permission:races.view')
+            ->middlewareFor('store', 'permission:races.edit')
+            ->middlewareFor('update', 'permission:races.edit')
+            ->middlewareFor('destroy', 'permission:races.edit');
 
         /*
         |--------------------------------------------------------------------------
@@ -474,14 +463,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('clubs', ClubController::class)
-            ->middleware([
-                'index' => 'permission:clubs.view',
-                'create' => 'permission:clubs.create',
-                'store' => 'permission:clubs.create',
-                'edit' => 'permission:clubs.edit',
-                'update' => 'permission:clubs.edit',
-                'destroy' => 'permission:clubs.delete',
-            ]);
+            ->middlewareFor('index', 'permission:clubs.view')
+            ->middlewareFor('show', 'permission:clubs.view')
+            ->middlewareFor('create', 'permission:clubs.create')
+            ->middlewareFor('store', 'permission:clubs.create')
+            ->middlewareFor('edit', 'permission:clubs.edit')
+            ->middlewareFor('update', 'permission:clubs.edit')
+            ->middlewareFor('destroy', 'permission:clubs.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -490,15 +478,13 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('products', ProductController::class)
-            ->middleware([
-                'index' => 'permission:products.view',
-                'create' => 'permission:products.create',
-                'store' => 'permission:products.create',
-                'show' => 'permission:products.view',
-                'edit' => 'permission:products.edit',
-                'update' => 'permission:products.edit',
-                'destroy' => 'permission:products.delete',
-            ]);
+            ->middlewareFor('index', 'permission:products.view')
+            ->middlewareFor('create', 'permission:products.create')
+            ->middlewareFor('store', 'permission:products.create')
+            ->middlewareFor('show', 'permission:products.view')
+            ->middlewareFor('edit', 'permission:products.edit')
+            ->middlewareFor('update', 'permission:products.edit')
+            ->middlewareFor('destroy', 'permission:products.delete');
 
         /*
         |--------------------------------------------------------------------------
@@ -519,48 +505,54 @@ Route::middleware(['auth', 'verified'])
         */
 
         Route::resource('sales', AdminSaleController::class)
-            ->middleware([
-                'index' => 'permission:sales.view',
-                'create' => 'permission:sales.create',
-                'store' => 'permission:sales.create',
-                'show' => 'permission:sales.view',
-                'edit' => 'permission:sales.edit',
-                'update' => 'permission:sales.edit',
-                'destroy' => 'permission:sales.delete',
-            ]);
+            ->middlewareFor('index', 'permission:sales.view')
+            ->middlewareFor('create', 'permission:sales.create')
+            ->middlewareFor('store', 'permission:sales.create')
+            ->middlewareFor('show', 'permission:sales.view')
+            ->middlewareFor('edit', 'permission:sales.edit')
+            ->middlewareFor('update', 'permission:sales.edit')
+            ->middlewareFor('destroy', 'permission:sales.delete');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Página Acerca
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('about', [AboutPageController::class, 'edit'])
+            ->name('about.edit')
+            ->middleware('permission:about.edit');
+
+        Route::put('about', [AboutPageController::class, 'update'])
+            ->name('about.update')
+            ->middleware('permission:about.edit');
 
         Route::resource('banners', BannerController::class)
-            ->middleware([
-                'index' => 'permission:banners.view',
-                'create' => 'permission:banners.create',
-                'store' => 'permission:banners.create',
-                'show' => 'permission:banners.view',
-                'edit' => 'permission:banners.edit',
-                'update' => 'permission:banners.edit',
-                'destroy' => 'permission:banners.delete',
-            ]);
+            ->middlewareFor('index', 'permission:banners.view')
+            ->middlewareFor('create', 'permission:banners.create')
+            ->middlewareFor('store', 'permission:banners.create')
+            ->middlewareFor('show', 'permission:banners.view')
+            ->middlewareFor('edit', 'permission:banners.edit')
+            ->middlewareFor('update', 'permission:banners.edit')
+            ->middlewareFor('destroy', 'permission:banners.delete');
 
         Route::resource('routes', RouteController::class)
-            ->middleware([
-                'index' => 'permission:routes.view',
-                'create' => 'permission:routes.create',
-                'store' => 'permission:routes.create',
-                'show' => 'permission:routes.view',
-                'edit' => 'permission:routes.edit',
-                'update' => 'permission:routes.edit',
-                'destroy' => 'permission:routes.delete',
-            ]);
+            ->middlewareFor('index', 'permission:routes.view')
+            ->middlewareFor('create', 'permission:routes.create')
+            ->middlewareFor('store', 'permission:routes.create')
+            ->middlewareFor('show', 'permission:routes.view')
+            ->middlewareFor('edit', 'permission:routes.edit')
+            ->middlewareFor('update', 'permission:routes.edit')
+            ->middlewareFor('destroy', 'permission:routes.delete');
 
         Route::resource('branches', BranchController::class)
             ->except(['destroy'])
-            ->middleware([
-                'index' => 'permission:branches.view',
-                'create' => 'permission:branches.create',
-                'store' => 'permission:branches.create',
-                'show' => 'permission:branches.view',
-                'edit' => 'permission:branches.edit',
-                'update' => 'permission:branches.edit',
-            ]);
+            ->middlewareFor('index', 'permission:branches.view')
+            ->middlewareFor('create', 'permission:branches.create')
+            ->middlewareFor('store', 'permission:branches.create')
+            ->middlewareFor('show', 'permission:branches.view')
+            ->middlewareFor('edit', 'permission:branches.edit')
+            ->middlewareFor('update', 'permission:branches.edit');
     });
 
 require __DIR__.'/settings.php';

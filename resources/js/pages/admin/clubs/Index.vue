@@ -14,8 +14,8 @@ import {
 import Swal from 'sweetalert2';
 import { ref } from 'vue';
 
-import DataTable from '@/Components/Admin/DataTable.vue';
-import PageHeader from '@/Components/Admin/PageHeader.vue';
+import DataTable from '@/components/admin/DataTable.vue';
+import PageHeader from '@/components/admin/PageHeader.vue';
 import admin from '@/routes/admin';
 
 interface Club {

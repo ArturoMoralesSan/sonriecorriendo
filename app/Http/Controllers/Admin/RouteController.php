@@ -8,6 +8,7 @@ use App\Models\RouteMedia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -153,12 +154,18 @@ class RouteController extends Controller
                 'Cada archivo puede pesar como máximo 50 MB.',
         ]);
 
+        $detail = $this->validateDetail($request);
+
         $route = Route::create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'is_active' => $validated['is_active'] ?? true,
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
+
+        $route->update(
+            $this->detailData($request, $detail, $route)
+        );
 
         $mediaInput = $request->input(
             'media',
@@ -393,9 +400,13 @@ class RouteController extends Controller
                 'Cada archivo puede pesar como máximo 50 MB.',
         ]);
 
+        $detail = $this->validateDetail($request);
+
         /*
          * Actualizar información principal.
          */
+        $route->update($this->detailData($request, $detail, $route));
+
         $route->update([
             'title' =>
                 $validated['title'],
@@ -629,6 +640,8 @@ class RouteController extends Controller
             }
         }
 
+        $this->deleteMapImage($route);
+
         $route->delete();
 
         Inertia::flash('toast', [
@@ -772,5 +785,135 @@ class RouteController extends Controller
 
         return back();
     }
-}
 
+    /*
+    |--------------------------------------------------------------------------
+    | Detalle de la ruta
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Validar lugar, horarios, mapa y puntos por distancia.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateDetail(Request $request): array
+    {
+        return $request->validate([
+            'location' => ['nullable', 'string', 'max:255'],
+            'activation_time' => ['nullable', 'date_format:H:i,H:i:s'],
+            'start_time' => ['nullable', 'date_format:H:i,H:i:s'],
+            'maps_url' => ['nullable', 'url:https', 'max:2048'],
+            'map_embed_url' => ['nullable', 'string', 'max:4000'],
+            'map_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'remove_map_image' => ['nullable', 'boolean'],
+
+            'distances' => ['nullable', 'array', 'max:10'],
+            'distances.*.label' => ['required', 'string', 'max:50'],
+            'distances.*.points' => ['nullable', 'array', 'max:40'],
+            'distances.*.points.*.km' => ['nullable', 'numeric', 'min:0', 'max:500'],
+            'distances.*.points.*.type' => ['required', 'in:'.implode(',', Route::POINT_TYPES)],
+            'distances.*.points.*.title' => ['required', 'string', 'max:120'],
+            'distances.*.points.*.description' => ['nullable', 'string', 'max:255'],
+            // Posición sobre la imagen del mapa, en % (0-100).
+            'distances.*.points.*.x' => ['nullable', 'numeric', 'between:0,100'],
+            'distances.*.points.*.y' => ['nullable', 'numeric', 'between:0,100'],
+        ], [
+            'activation_time.date_format' => 'La hora de activación no es válida.',
+            'start_time.date_format' => 'La hora de salida no es válida.',
+            'maps_url.url' => 'El enlace de Maps debe ser una URL https válida.',
+            'map_image.image' => 'El mapa debe ser una imagen.',
+            'map_image.mimes' => 'El mapa debe ser JPG, PNG o WEBP.',
+            'map_image.max' => 'La imagen del mapa puede pesar como máximo 10 MB.',
+            'distances.*.label.required' => 'Cada distancia necesita un nombre (ej. 5 km).',
+            'distances.*.points.*.title.required' => 'Cada punto necesita un título.',
+            'distances.*.points.*.type.in' => 'El tipo de punto no es válido.',
+        ]);
+    }
+
+    /**
+     * Arma los datos del detalle a guardar (incluye el manejo del
+     * archivo del mapa).
+     *
+     * @param  array<string, mixed>  $detail
+     * @return array<string, mixed>
+     */
+    private function detailData(Request $request, array $detail, Route $route): array
+    {
+        $embedInput = trim((string) ($detail['map_embed_url'] ?? ''));
+        $embedUrl = Route::normalizeEmbedUrl($embedInput);
+
+        if ($embedInput !== '' && $embedUrl === null) {
+            throw ValidationException::withMessages([
+                'map_embed_url' => 'Pega el enlace de Google My Maps (o el código "Insertar mapa" de Google Maps).',
+            ]);
+        }
+
+        $distances = collect($detail['distances'] ?? [])
+            ->map(fn (array $distance) => [
+                'label' => trim($distance['label']),
+                'points' => collect($distance['points'] ?? [])
+                    ->map(fn (array $point) => [
+                        'km' => isset($point['km']) && $point['km'] !== ''
+                            ? round((float) $point['km'], 2)
+                            : null,
+                        'type' => $point['type'],
+                        'title' => trim($point['title']),
+                        'description' => trim((string) ($point['description'] ?? '')) ?: null,
+                        ...$this->pointPosition($point),
+                    ])
+                    ->values()
+                    ->all(),
+            ])
+            ->values()
+            ->all();
+
+        $data = [
+            'location' => $detail['location'] ?? null,
+            'activation_time' => $detail['activation_time'] ?? null,
+            'start_time' => $detail['start_time'] ?? null,
+            'maps_url' => $detail['maps_url'] ?? null,
+            'map_embed_url' => $embedUrl,
+            'distances' => $distances ?: null,
+        ];
+
+        if ($request->boolean('remove_map_image') || $request->hasFile('map_image')) {
+            $this->deleteMapImage($route);
+            $data['map_image'] = null;
+        }
+
+        if ($request->hasFile('map_image')) {
+            $data['map_image'] = $request
+                ->file('map_image')
+                ->store("routes/{$route->id}/map", 'public');
+        }
+
+        return $data;
+    }
+
+    /**
+     * Posición del punto sobre la imagen (en %). Solo se guarda si
+     * vienen ambas coordenadas.
+     *
+     * @param  array<string, mixed>  $point
+     * @return array{x: float|null, y: float|null}
+     */
+    private function pointPosition(array $point): array
+    {
+        $x = $point['x'] ?? null;
+        $y = $point['y'] ?? null;
+
+        if ($x === null || $x === '' || $y === null || $y === '') {
+            return ['x' => null, 'y' => null];
+        }
+
+        return ['x' => round((float) $x, 2), 'y' => round((float) $y, 2)];
+    }
+
+    private function deleteMapImage(Route $route): void
+    {
+        if ($route->map_image) {
+            Storage::disk('public')->delete($route->map_image);
+        }
+    }
+}

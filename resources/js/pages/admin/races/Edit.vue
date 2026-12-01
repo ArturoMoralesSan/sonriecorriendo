@@ -15,12 +15,12 @@ import { computed, ref } from 'vue';
 
 import admin from '@/routes/admin';
 
-import TabSteps from '@/Components/Admin/TabSteps.vue';
-import GeneralStep from '@/Components/Admin/Races/GeneralStep.vue';
-import LocationStep from '@/Components/Admin/Races/LocationStep.vue';
-import RegistrationStep from '@/Components/Admin/Races/RegistrationStep.vue';
-import DistancesStep from '@/Components/Admin/Races/DistancesStep.vue';
-import ResultsStep from '@/Components/Admin/Races/ResultsStep.vue';
+import TabSteps from '@/components/admin/TabSteps.vue';
+import GeneralStep from '@/components/admin/races/GeneralStep.vue';
+import LocationStep from '@/components/admin/races/LocationStep.vue';
+import RegistrationStep from '@/components/admin/races/RegistrationStep.vue';
+import DistancesStep from '@/components/admin/races/DistancesStep.vue';
+import ResultsStep from '@/components/admin/races/ResultsStep.vue';
 
 type TabKey =
     | 'general'
