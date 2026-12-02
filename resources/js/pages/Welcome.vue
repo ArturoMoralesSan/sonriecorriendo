@@ -13,6 +13,7 @@ import LandingRoutes from '@/components/landing/LandingRoutes.vue';
 import LandingShop from '@/components/landing/LandingShop.vue';
 import LandingSponsors from '@/components/landing/LandingSponsors.vue';
 import LandingWinners from '@/components/landing/LandingWinners.vue';
+import RaceKitShowcase from '@/components/landing/RaceKitShowcase.vue';
 import WhatsAppButton from '@/components/landing/WhatsAppButton.vue';
 
 defineProps<{
@@ -24,6 +25,23 @@ defineProps<{
     banners: Array<any>;
     routes: Array<any>;
     winnerRace: any | null;
+    featuredKit?: {
+        race: { id: number; name: string; slug: string; status: string };
+        distances: string[];
+        inclusions: {
+            name: string;
+            description: string | null;
+            icon: string | null;
+            image: string | null;
+            distance: string;
+        }[];
+        recovery: {
+            name: string;
+            description: string | null;
+            icon: string | null;
+            image: string | null;
+        }[];
+    } | null;
 }>();
 </script>
 
@@ -63,6 +81,15 @@ defineProps<{
                 :show-all-link="true"
             />
             
+            <!-- Promocional: lo destacado de la carrera activa -->
+            <RaceKitShowcase
+                v-if="featuredKit"
+                :race="featuredKit.race"
+                :distances="featuredKit.distances"
+                :inclusions="featuredKit.inclusions"
+                :recovery="featuredKit.recovery"
+            />
+
             <LandingRoutes
                 :routes="routes"
             />

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\KitIcons;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -137,6 +138,56 @@ class UpdateRaceRequest extends FormRequest
             'notes' => [
                 'nullable',
                 'string',
+            ],
+
+            /**
+             * |--------------------------------------------------------------------------
+             * | Kit de recuperación
+             * |--------------------------------------------------------------------------
+             */
+            'recovery_items' => [
+                'nullable',
+                'array',
+                'max:30',
+            ],
+
+            'recovery_items.*.id' => [
+                'nullable',
+                'integer',
+            ],
+
+            'recovery_items.*.name' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+
+            'recovery_items.*.description' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'recovery_items.*.icon' => [
+                'nullable',
+                Rule::in(KitIcons::ALL),
+            ],
+
+            'recovery_items.*.image_file' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
+            'recovery_items.*.remove_image' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'recovery_items.*.show_on_home' => [
+                'nullable',
+                'boolean',
             ],
 
             /**
@@ -296,6 +347,28 @@ class UpdateRaceRequest extends FormRequest
                 'min:0',
             ],
 
+            'distances.*.inclusions.*.icon' => [
+                'nullable',
+                Rule::in(KitIcons::ALL),
+            ],
+
+            'distances.*.inclusions.*.image_file' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
+            'distances.*.inclusions.*.remove_image' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'distances.*.inclusions.*.show_on_home' => [
+                'nullable',
+                'boolean',
+            ],
+
             /**
              * |--------------------------------------------------------------------------
              * | Categorías
@@ -386,6 +459,11 @@ class UpdateRaceRequest extends FormRequest
             'distances.*.prices.*.price.numeric' => 'El precio debe ser un número.',
             'distances.*.inclusions.*.name.required' => 'El nombre de la inclusión es obligatorio.',
             'distances.*.inclusions.*.type.required' => 'El tipo de inclusión es obligatorio.',
+            'distances.*.inclusions.*.image_file.image' => 'La foto de la inclusión debe ser una imagen.',
+            'distances.*.inclusions.*.image_file.max' => 'La foto de la inclusión puede pesar como máximo 5 MB.',
+            'recovery_items.*.name.required' => 'Cada elemento del kit de recuperación necesita un nombre.',
+            'recovery_items.*.image_file.image' => 'La foto del kit de recuperación debe ser una imagen.',
+            'recovery_items.*.image_file.max' => 'La foto del kit de recuperación puede pesar como máximo 5 MB.',
             'distances.*.categories.required' => 'Cada distancia debe tener al menos una categoría.',
             'distances.*.categories.min' => 'Cada distancia debe tener al menos una categoría.',
             'distances.*.categories.*.name.required' => 'El nombre de la categoría es obligatorio.',

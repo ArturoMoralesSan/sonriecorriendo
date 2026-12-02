@@ -115,7 +115,14 @@ class HomeController extends Controller
 
 
 
+        /*
+         * Promocional de la carrera activa: inclusiones y kit de
+         * recuperación marcados como "Destacar en página principal".
+         */
+        $featuredKit = $this->featuredKit();
+
         return Inertia::render('Welcome', [
+            'featuredKit' => $featuredKit,
             'races' => $races,
             'clubs' => $clubs,
             'products' => $products,
@@ -201,6 +208,7 @@ class HomeController extends Controller
                         ->orderBy('sort_order')
                         ->orderBy('id');
                 },
+                'recoveryItems',
             ])
             ->where('slug', $slug)
             ->whereIn('status', [
@@ -413,5 +421,46 @@ class HomeController extends Controller
         return Inertia::render('RouteShow', [
             'route' => $route,
         ]);
+    }
+
+    /**
+     * Inclusiones y kit de recuperación destacados de la carrera activa.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function featuredKit(): ?array
+    {
+        $race = Race::featured();
+
+        if (! $race) {
+            return null;
+        }
+
+        $race->load([
+            'distances' => fn ($query) => $query
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->with(['inclusions' => fn ($query) => $query
+                    ->where('included', true)
+                    ->orderBy('sort_order')]),
+            'recoveryItems' => fn ($query) => $query->where('show_on_home', true),
+        ]);
+
+        $inclusions = $race->distances
+            ->flatMap(fn ($distance) => $distance->inclusions
+                ->where('show_on_home', true)
+                ->map(fn ($inclusion) => [...$inclusion->only(['name', 'description', 'icon', 'image']), 'distance' => $distance->name]))
+            ->values();
+
+        if ($inclusions->isEmpty() && $race->recoveryItems->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'race' => $race->only(['id', 'name', 'slug', 'status']),
+            'distances' => $race->distances->pluck('name')->values(),
+            'inclusions' => $inclusions,
+            'recovery' => $race->recoveryItems->map->only(['name', 'description', 'icon', 'image'])->values(),
+        ];
     }
 }

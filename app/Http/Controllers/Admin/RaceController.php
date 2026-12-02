@@ -7,6 +7,8 @@ use App\Http\Requests\Admin\StoreRaceRequest;
 use App\Http\Requests\Admin\UpdateRaceRequest;
 use App\Models\Race;
 use App\Models\RaceKitImage;
+use App\Models\RaceInclusion;
+use App\Models\RaceRecoveryItem;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
@@ -70,7 +72,7 @@ class RaceController extends Controller
 
         $distances = $data['distances'] ?? [];
 
-        unset($data['distances']);
+        unset($data['distances'], $data['recovery_items']);
 
         /*
          * Banner
@@ -123,6 +125,11 @@ class RaceController extends Controller
                 );
             }
 
+            $this->syncRecoveryItems(
+                $race,
+                $request
+            );
+
             $this->storeKitImages(
                 $race,
                 $request
@@ -173,6 +180,7 @@ class RaceController extends Controller
             'distances.inclusions',
             'distances.categories',
             'kitImages',
+            'recoveryItems',
         ]);
 
         /*
@@ -227,7 +235,7 @@ class RaceController extends Controller
 
         $distances = $data['distances'] ?? [];
 
-        unset($data['distances']);
+        unset($data['distances'], $data['recovery_items']);
 
         /*
          * Banner
@@ -296,6 +304,11 @@ class RaceController extends Controller
             );
 
             $this->updateKitImages(
+                $race,
+                $request
+            );
+
+            $this->syncRecoveryItems(
                 $race,
                 $request
             );
@@ -420,10 +433,12 @@ class RaceController extends Controller
         }
 
         foreach ($inclusions as $inclusionData) {
-            unset($inclusionData['id']);
-
             $distance->inclusions()->create(
-                $inclusionData
+                $this->inclusionAttributes(
+                    $inclusionData,
+                    null,
+                    $race->id
+                )
             );
         }
 
@@ -580,8 +595,6 @@ class RaceController extends Controller
         foreach ($inclusions as $inclusionData) {
             $inclusionId = $inclusionData['id'] ?? null;
 
-            unset($inclusionData['id']);
-
             if (
                 $inclusionId &&
                 $existingInclusions->has($inclusionId)
@@ -591,11 +604,19 @@ class RaceController extends Controller
                 );
 
                 $inclusion->update(
-                    $inclusionData
+                    $this->inclusionAttributes(
+                        $inclusionData,
+                        $inclusion,
+                        $distance->race_id
+                    )
                 );
             } else {
                 $inclusion = $distance->inclusions()->create(
-                    $inclusionData
+                    $this->inclusionAttributes(
+                        $inclusionData,
+                        null,
+                        $distance->race_id
+                    )
                 );
             }
 
@@ -606,13 +627,9 @@ class RaceController extends Controller
             ->keys()
             ->diff($receivedInclusionIds);
 
-        if ($inclusionsToDelete->isNotEmpty()) {
-            $distance->inclusions()
-                ->whereIn(
-                    'id',
-                    $inclusionsToDelete
-                )
-                ->delete();
+        foreach ($existingInclusions->only($inclusionsToDelete->all()) as $inclusion) {
+            $this->deleteStoredFile($inclusion->image);
+            $inclusion->delete();
         }
     }
 
@@ -879,6 +896,113 @@ class RaceController extends Controller
 
         if (is_file($imagePath)) {
             unlink($imagePath);
+        }
+    }
+
+    /**
+     * Sincroniza el kit de recuperación: actualiza los existentes, crea
+     * los nuevos y elimina los que se quitaron (con su foto).
+     */
+    private function syncRecoveryItems(
+        Race $race,
+        $request
+    ): void {
+        $items = $request->input('recovery_items', []);
+
+        if (! is_array($items)) {
+            $items = [];
+        }
+
+        $existing = $race->recoveryItems()->get()->keyBy('id');
+        $keep = [];
+
+        foreach (array_values($items) as $order => $item) {
+            $id = isset($item['id']) && $item['id'] !== '' ? (int) $item['id'] : null;
+
+            /** @var RaceRecoveryItem $recoveryItem */
+            $recoveryItem = $id && $existing->has($id)
+                ? $existing->get($id)
+                : new RaceRecoveryItem(['race_id' => $race->id]);
+
+            $recoveryItem->fill([
+                'name' => trim((string) ($item['name'] ?? '')),
+                'description' => trim((string) ($item['description'] ?? '')) ?: null,
+                'icon' => ($item['icon'] ?? '') ?: null,
+                'show_on_home' => filter_var($item['show_on_home'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'sort_order' => $order,
+            ]);
+
+            $recoveryItem->image = $this->resolveItemImage(
+                $recoveryItem->image,
+                $request->file("recovery_items.{$order}.image_file"),
+                filter_var($item['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                "races/{$race->id}/recovery",
+            );
+
+            $recoveryItem->save();
+            $keep[] = $recoveryItem->id;
+        }
+
+        foreach ($existing->except($keep) as $recoveryItem) {
+            $this->deleteStoredFile($recoveryItem->image);
+            $recoveryItem->delete();
+        }
+    }
+
+    /**
+     * Prepara los datos de una inclusión: ícono opcional, destacado en
+     * la página principal y la foto (subir, reemplazar o quitar).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function inclusionAttributes(
+        array $data,
+        ?RaceInclusion $existing,
+        int $raceId
+    ): array {
+        $file = $data['image_file'] ?? null;
+        $remove = filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        unset($data['id'], $data['image_file'], $data['remove_image'], $data['image']);
+
+        $data['icon'] = ($data['icon'] ?? '') ?: null;
+        $data['show_on_home'] = filter_var($data['show_on_home'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $data['image'] = $this->resolveItemImage(
+            $existing?->image,
+            $file,
+            $remove,
+            "races/{$raceId}/inclusions",
+        );
+
+        return $data;
+    }
+
+    /**
+     * Devuelve la ruta final de la foto de un elemento: la nueva si se
+     * subió, null si se quitó, o la actual si no hubo cambios.
+     */
+    private function resolveItemImage(
+        ?string $current,
+        mixed $file,
+        bool $remove,
+        string $directory
+    ): ?string {
+        $hasFile = $file instanceof UploadedFile && $file->isValid();
+
+        if (! $hasFile && ! $remove) {
+            return $current;
+        }
+
+        $this->deleteStoredFile($current);
+
+        return $hasFile ? $file->store($directory, 'public') : null;
+    }
+
+    private function deleteStoredFile(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
         }
     }
 }

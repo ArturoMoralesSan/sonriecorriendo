@@ -6,6 +6,9 @@ import {
     Trash2,
 } from 'lucide-vue-next';
 
+import HomePromoCheck from '@/components/admin/HomePromoCheck.vue';
+import KitItemVisual from '@/components/admin/KitItemVisual.vue';
+
 interface PriceForm {
     name: string;
     price: string;
@@ -23,6 +26,11 @@ interface InclusionForm {
     type: string;
     included: boolean;
     sort_order: number;
+    icon: string;
+    image: string | null;
+    image_file: File | null;
+    remove_image: boolean;
+    show_on_home: boolean;
 }
 
 interface CategoryForm {
@@ -1155,6 +1163,40 @@ const categoryFieldClass = (
                                                 )
                                             }}
                                         </p>
+                                    </div>
+
+                                    <div
+                                        class="distances-step__field distances-step__field--full"
+                                    >
+                                        <label
+                                            class="distances-step__label"
+                                        >
+                                            Ícono o foto
+                                        </label>
+
+                                        <KitItemVisual
+                                            :model-value="inclusion"
+                                            :error="
+                                                inclusionError(
+                                                    distanceIndex,
+                                                    inclusionIndex,
+                                                    'image_file',
+                                                ) ??
+                                                inclusionError(
+                                                    distanceIndex,
+                                                    inclusionIndex,
+                                                    'icon',
+                                                )
+                                            "
+                                        />
+                                    </div>
+
+                                    <div
+                                        class="distances-step__field distances-step__field--full"
+                                    >
+                                        <HomePromoCheck
+                                            v-model="inclusion.show_on_home"
+                                        />
                                     </div>
 
                                     <div

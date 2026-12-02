@@ -84,6 +84,36 @@ class Race extends Model
             ->orderBy('sort_order');
     }
 
+    /**
+     * Kit de recuperación (uno por carrera).
+     */
+    public function recoveryItems(): HasMany
+    {
+        return $this->hasMany(RaceRecoveryItem::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /**
+     * Carrera "activa" para la página principal: la próxima con
+     * inscripciones abiertas; si no hay, la próxima publicada.
+     */
+    public static function featured(): ?self
+    {
+        $today = now()->toDateString();
+
+        $upcoming = fn (array $statuses) => static::query()
+            ->whereIn('status', $statuses)
+            ->whereNotNull('event_date')
+            ->whereDate('event_date', '>=', $today)
+            ->orderBy('event_date')
+            ->orderBy('id')
+            ->first();
+
+        return $upcoming(['registration_open'])
+            ?? $upcoming(['published', 'registration_closed']);
+    }
+
     public function gallery(): HasMany
     {
         return $this->hasMany(RaceGallery::class);

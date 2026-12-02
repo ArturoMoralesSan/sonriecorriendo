@@ -31,6 +31,7 @@ import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 import RaceCountdown from '@/components/landing/RaceCountdown.vue';
 import RaceDiscountCheck from '@/components/landing/RaceDiscountCheck.vue';
+import RaceKitShowcase from '@/components/landing/RaceKitShowcase.vue';
 import { formatDiscountAmount } from '@/lib/discountAmount';
 import { vReveal } from '@/lib/reveal';
 
@@ -46,6 +47,28 @@ const {
 
 const discountAmountLabel = computed(() =>
     formatDiscountAmount(discountAmount),
+);
+
+/*
+ * "Qué incluye tu inscripción" (inclusiones de todas las distancias)
+ * y "Kit de recuperación".
+ */
+const kitInclusions = computed(() =>
+    (race.distances ?? []).flatMap((distance: any) =>
+        (distance.inclusions ?? [])
+            .filter((inclusion: any) => inclusion.included !== false)
+            .map((inclusion: any) => ({
+                name: inclusion.name,
+                description: inclusion.description,
+                icon: inclusion.icon,
+                image: inclusion.image,
+                distance: distance.name,
+            })),
+    ),
+);
+
+const kitDistances = computed(() =>
+    (race.distances ?? []).map((distance: any) => distance.name),
 );
 
 const scrollToDiscount = () => {
@@ -1316,6 +1339,13 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
             </section>
+
+            <!-- QUÉ INCLUYE + KIT DE RECUPERACIÓN -->
+            <RaceKitShowcase
+                :inclusions="kitInclusions"
+                :recovery="race.recovery_items ?? []"
+                :distances="kitDistances"
+            />
 
             <!-- INSCRIPCIONES -->
             <section

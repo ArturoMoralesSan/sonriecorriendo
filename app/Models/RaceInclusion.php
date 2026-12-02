@@ -15,7 +15,10 @@ class RaceInclusion extends Model
         'name',
         'description',
         'type',
+        'icon',
+        'image',
         'included',
+        'show_on_home',
         'sort_order',
     ];
 
@@ -23,6 +26,7 @@ class RaceInclusion extends Model
     {
         return [
             'included' => 'boolean',
+            'show_on_home' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import {
+    Apple,
     ArrowLeft,
     ArrowRight,
     ExternalLink,
@@ -20,12 +21,16 @@ import LocationStep from '@/components/admin/races/LocationStep.vue';
 import RegistrationStep from '@/components/admin/races/RegistrationStep.vue';
 import DistancesStep from '@/components/admin/races/DistancesStep.vue';
 import ResultsStep from '@/components/admin/races/ResultsStep.vue';
+import RecoveryStep from '@/components/admin/races/RecoveryStep.vue';
+import type { RecoveryItemForm } from '@/lib/kitIcons';
+import { inclusionVisualDefaults, toRecoveryForm } from '@/lib/kitIcons';
 
 type TabKey =
     | 'general'
     | 'location'
     | 'registration'
     | 'distances'
+    | 'recovery'
     | 'results';
 
 interface PriceForm {
@@ -45,6 +50,11 @@ interface InclusionForm {
     type: string;
     included: boolean;
     sort_order: number;
+    icon: string;
+    image: string | null;
+    image_file: File | null;
+    remove_image: boolean;
+    show_on_home: boolean;
 }
 
 interface CategoryForm {
@@ -103,6 +113,7 @@ const createInclusion = (): InclusionForm => ({
     type: 'benefit',
     included: true,
     sort_order: 0,
+    ...inclusionVisualDefaults(),
 });
 
 const createCategory = (): CategoryForm => ({
@@ -162,6 +173,8 @@ const form = useForm({
     status: 'draft',
     terms_and_conditions: '',
     notes: '',
+
+    recovery_items: [] as RecoveryItemForm[],
     distances: [createDistance()] as DistanceForm[],
 });
 
@@ -236,6 +249,11 @@ const hasDistanceErrors = (): boolean => {
     );
 };
 
+const hasRecoveryErrors = (): boolean =>
+    Object.keys(form.errors).some((key) =>
+        key.startsWith('recovery_items'),
+    );
+
 const hasResultsErrors = (): boolean => {
     return hasError('results_url');
 };
@@ -272,6 +290,12 @@ const tabSteps = computed(() => [
         hasError: hasDistanceErrors(),
     },
     {
+        key: 'recovery',
+        label: 'Kit de recuperación',
+        icon: Apple,
+        hasError: hasRecoveryErrors(),
+    },
+    {
         key: 'results',
         label: 'Resultados',
         icon: ExternalLink,
@@ -295,6 +319,12 @@ const focusFirstError = (
     }
 
     const firstError = keys[0];
+
+    if (firstError.startsWith('recovery_items')) {
+        activeTab.value = 'recovery';
+
+        return;
+    }
 
     if (firstError.startsWith('distances.')) {
         activeTab.value = 'distances';
@@ -552,6 +582,7 @@ const tabs: TabKey[] = [
     'location',
     'registration',
     'distances',
+    'recovery',
     'results',
 ];
 
@@ -696,6 +727,13 @@ defineOptions({
                         @remove-inclusion="removeInclusion"
                         @add-category="addCategory"
                         @remove-category="removeCategory"
+                    />
+
+                    <RecoveryStep
+                        v-if="activeTab === 'recovery'"
+                        :form="form"
+                        :get-error="getError"
+                        :get-field-class="getFieldClass"
                     />
 
                     <ResultsStep

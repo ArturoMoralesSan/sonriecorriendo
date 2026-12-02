@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\KitIcons;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRaceRequest extends FormRequest
 {
@@ -121,6 +123,56 @@ class StoreRaceRequest extends FormRequest
             'notes' => [
                 'nullable',
                 'string',
+            ],
+
+            /**
+             * |--------------------------------------------------------------------------
+             * | Kit de recuperación
+             * |--------------------------------------------------------------------------
+             */
+            'recovery_items' => [
+                'nullable',
+                'array',
+                'max:30',
+            ],
+
+            'recovery_items.*.id' => [
+                'nullable',
+                'integer',
+            ],
+
+            'recovery_items.*.name' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+
+            'recovery_items.*.description' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'recovery_items.*.icon' => [
+                'nullable',
+                Rule::in(KitIcons::ALL),
+            ],
+
+            'recovery_items.*.image_file' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
+            'recovery_items.*.remove_image' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'recovery_items.*.show_on_home' => [
+                'nullable',
+                'boolean',
             ],
 
             'distances' => [
@@ -249,6 +301,28 @@ class StoreRaceRequest extends FormRequest
                 'nullable',
                 'integer',
                 'min:0',
+            ],
+
+            'distances.*.inclusions.*.icon' => [
+                'nullable',
+                Rule::in(KitIcons::ALL),
+            ],
+
+            'distances.*.inclusions.*.image_file' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
+            'distances.*.inclusions.*.remove_image' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'distances.*.inclusions.*.show_on_home' => [
+                'nullable',
+                'boolean',
             ],
 
             'distances.*.categories' => [
