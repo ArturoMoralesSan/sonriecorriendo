@@ -60,7 +60,7 @@ const getSponsorUrl = (website: string | null): string | undefined => {
                     </h2>
 
                     <p class="landing-section-subtitle">
-                        Gracias a quienes hacen posible cada experiencia.
+                        Gracias por correr con nosotros.
                     </p>
                 </div>
             </div>

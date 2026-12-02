@@ -61,6 +61,7 @@ defineProps<{
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-x: clip; /* recorta sin crear un segundo scroll vertical */
     background: #f8fafc;
 }
 </style>

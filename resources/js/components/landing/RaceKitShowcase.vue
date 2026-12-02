@@ -76,7 +76,7 @@ const imageUrl = (path: string) =>
 const hasContent = computed(() => grouped.value.length > 0 || props.recovery.length > 0);
 
 const ctaLabel = computed(() =>
-    props.race?.status === 'registration_open' ? 'Inscríbete' : 'Ver carrera',
+    props.race?.status === 'registration_open' ? 'Inscríbete' : 'Conoce más',
 );
 </script>
 

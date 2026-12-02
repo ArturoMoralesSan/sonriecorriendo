@@ -1023,6 +1023,7 @@ const hasItems = computed(() => props.items.length > 0);
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-x: clip; /* recorta sin crear un segundo scroll vertical */
     background: var(--bg);
     color: var(--text);
 }

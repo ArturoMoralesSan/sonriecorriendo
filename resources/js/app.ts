@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { initializeTheme } from '@/composables/useAppearance';
 
@@ -7,8 +7,28 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 
 import { initializeFlashToast } from '@/lib/flashToast';
+import { autoReveal } from '@/lib/reveal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+/** Páginas públicas del sitio (sin layout del admin). */
+const PUBLIC_PAGES = new Set([
+    'Welcome',
+    'Races',
+    'Gallery',
+    'Shop',
+    'RaceShow',
+    'GalleryShow',
+    'Clubs',
+    'Cart',
+    'ProductShow',
+    'SaleShow',
+    'ClubShow',
+    'Routes',
+    'RouteShow',
+    'Discounts',
+    'About',
+]);
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -18,20 +38,7 @@ createInertiaApp({
             // ==========================================
             // PÁGINAS PÚBLICAS
             // ==========================================
-            case name === 'Welcome':
-            case name === 'Races':
-            case name === 'Gallery':
-            case name === 'Shop':
-            case name === 'RaceShow':
-            case name === 'GalleryShow':
-            case name === 'Clubs':
-            case name === 'Cart':
-            case name === 'ProductShow':
-            case name === 'SaleShow':
-            case name === 'ClubShow':
-            case name === 'Routes':
-            case name === 'RouteShow':
-            case name === 'Discounts':
+            case PUBLIC_PAGES.has(name):
                 return null;
 
             // ==========================================
@@ -62,3 +69,16 @@ createInertiaApp({
 initializeTheme();
 
 initializeFlashToast();
+
+/*
+ * Animación de aparición al hacer scroll en todas las páginas públicas
+ * (no en el admin, login ni cuenta del cliente).
+ */
+router.on('navigate', (event) => {
+    if (!PUBLIC_PAGES.has(event.detail.page.component)) {
+        return;
+    }
+
+    // Esperar a que Vue pinte la página nueva.
+    requestAnimationFrame(() => requestAnimationFrame(() => autoReveal()));
+});
