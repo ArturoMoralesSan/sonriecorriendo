@@ -9,6 +9,10 @@ use App\Models\Race;
 use App\Models\RaceGallery;
 use App\Models\Sponsor;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\AboutPage;
@@ -39,6 +43,8 @@ class HomeController extends Controller
             ->orderByRaw('CASE WHEN event_date >= ? THEN 0 ELSE 1 END', [$today->toDateString()])
             ->orderByRaw('CASE WHEN event_date >= ? THEN event_date END ASC', [$today->toDateString()])
             ->orderByDesc('event_date')
+            // En inicio solo dos; las demás están en "Ver todos los eventos".
+            ->limit(2)
             ->get();
 
         $clubs = Club::query()
@@ -51,7 +57,7 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->where('stock', '>', 0)
             ->orderBy('name')
-            ->limit(4)
+            ->limit(3)
             ->get();
 
         $gallery = RaceGallery::query()
@@ -92,6 +98,8 @@ class HomeController extends Controller
                 },
             ])
             ->where('is_active', true)
+            // En inicio se muestra el mapa: primero las rutas que lo tienen.
+            ->orderByRaw('CASE WHEN map_image IS NULL THEN 1 ELSE 0 END')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->limit(2)
@@ -131,6 +139,9 @@ class HomeController extends Controller
             'banners' => $banners,
             'routes' => $routes,
             'winnerRace' => $winnerRace,
+            'about' => AboutPage::current()
+                ->load('images')
+                ->only(['title', 'text', 'hashtag', 'images']),
         ]);
     }
 
@@ -375,15 +386,11 @@ class HomeController extends Controller
     }
 
     /**
-     * Página pública "Acerca".
+     * "Acerca" es una sección de Inicio; la dirección anterior lleva ahí.
      */
-    public function about(): Response
+    public function about(): RedirectResponse
     {
-        $page = AboutPage::current()->load('images');
-
-        return Inertia::render('About', [
-            'page' => $page->only(['title', 'text', 'hashtag', 'images']),
-        ]);
+        return redirect('/#nosotros');
     }
 
     public function routes(): Response
@@ -421,6 +428,21 @@ class HomeController extends Controller
         return Inertia::render('RouteShow', [
             'route' => $route,
         ]);
+    }
+
+    /** Descarga del GPX de una distancia de la ruta. */
+    public function routeGpx(Route $route, int $distance): StreamedResponse
+    {
+        $data = $route->distances[$distance] ?? [];
+        $file = $data['gpx'] ?? null;
+
+        abort_unless($route->is_active && $file && Storage::disk('public')->exists($file), 404);
+
+        return Storage::disk('public')->download(
+            $file,
+            Str::slug("{$route->title} {$data['label']}").'.gpx',
+            ['Content-Type' => 'application/gpx+xml'],
+        );
     }
 
     /**

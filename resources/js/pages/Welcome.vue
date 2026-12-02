@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 
+import AboutStory from '@/components/landing/AboutStory.vue';
 import LandingBenefits from '@/components/landing/LandingBenefits.vue';
 import LandingClubs from '@/components/landing/LandingClubs.vue';
 import LandingCta from '@/components/landing/LandingCta.vue';
@@ -25,6 +26,12 @@ defineProps<{
     banners: Array<any>;
     routes: Array<any>;
     winnerRace: any | null;
+    about: {
+        title: string | null;
+        text: string | null;
+        hashtag: string | null;
+        images: { id: number; image: string }[];
+    };
     featuredKit?: {
         race: { id: number; name: string; slug: string; status: string };
         distances: string[];
@@ -72,7 +79,7 @@ defineProps<{
         <LandingHeader />
 
         <main>
-            <LandingHero :banners="banners" />
+            <LandingHero class="landing-hero--home" :banners="banners" />
 
             <LandingBenefits />
 
@@ -84,7 +91,6 @@ defineProps<{
             <!-- Promocional: lo destacado de la carrera activa -->
             <RaceKitShowcase
                 v-if="featuredKit"
-                :race="featuredKit.race"
                 :distances="featuredKit.distances"
                 :inclusions="featuredKit.inclusions"
                 :recovery="featuredKit.recovery"
@@ -92,6 +98,16 @@ defineProps<{
 
             <LandingRoutes
                 :routes="routes"
+                :map-only="true"
+            />
+
+            <AboutStory
+                :title="about.title"
+                :text="about.text"
+                :hashtag="about.hashtag"
+                :images="about.images"
+                alt-name="Sonríe Corriendo"
+                section-id="nosotros"
             />
 
             <LandingWinners

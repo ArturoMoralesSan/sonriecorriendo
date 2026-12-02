@@ -114,8 +114,6 @@ const statusClass = (status: string): string => {
                         <CheckCircle2 :size="34" :stroke-width="2" />
                     </div>
 
-                    <span class="eyebrow">SONRÍE CORRIENDO</span>
-
                     <h1>Pedido creado correctamente</h1>
 
                     <p>
@@ -366,14 +364,6 @@ const statusClass = (status: string): string => {
     border: 1px solid rgba(255, 255, 255, 0.32);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.14);
-}
-
-.eyebrow {
-    display: inline-block;
-    margin-bottom: 10px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
 }
 
 .sale-hero h1 {

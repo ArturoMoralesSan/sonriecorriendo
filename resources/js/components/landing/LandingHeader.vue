@@ -8,7 +8,6 @@ import {
 } from 'lucide-vue-next';
 import {
     computed,
-    nextTick,
     onBeforeUnmount,
     onMounted,
     ref,
@@ -35,12 +34,12 @@ interface CartProps {
     items: CartItem[];
 }
 
-interface SharedProps {
+type SharedProps = {
     auth: {
         user: unknown | null;
     };
     cart?: CartProps;
-}
+};
 
 const page = usePage<SharedProps>();
 
@@ -76,13 +75,20 @@ const isActive = (path: string): boolean => {
 };
 
 /*
- * Patrocinadores es una sección de la página de inicio.
- * Se activa cuando la URL apunta al ancla correspondiente.
+ * Patrocinadores y Acerca son secciones de la página de inicio.
+ * Se activan cuando la URL apunta al ancla correspondiente.
  */
 const isSponsorsActive = computed(() => {
     return (
         currentPath.value === '/' &&
         page.url.split('#')[1] === 'patrocinadores'
+    );
+});
+
+const isAboutActive = computed(() => {
+    return (
+        currentPath.value === '/' &&
+        page.url.split('#')[1] === 'nosotros'
     );
 });
 
@@ -124,122 +130,6 @@ const getImageUrl = (image: string | null): string => {
     }
 
     return `/storage/${image}`;
-};
-
-/* =====================================
-        ANIMACIÓN HACIA EL CARRITO
-===================================== */
-
-const animateToCart = async (imageUrl: string) => {
-    if (!imageUrl) {
-        return;
-    }
-
-    await nextTick();
-
-    const cartButton = cartButtonRef.value;
-
-    if (!cartButton) {
-        return;
-    }
-
-    const productImage = document.querySelector(
-        '.product-image img',
-    ) as HTMLImageElement | null;
-
-    if (!productImage) {
-        return;
-    }
-
-    const imageRect = productImage.getBoundingClientRect();
-    const cartRect = cartButton.getBoundingClientRect();
-
-    const flyingImage = document.createElement('img');
-
-    flyingImage.src = imageUrl;
-    flyingImage.alt = '';
-
-    const startSize = Math.min(
-        Math.max(imageRect.width * 0.18, 55),
-        100,
-    );
-
-    const startX =
-        imageRect.left +
-        imageRect.width / 2 -
-        startSize / 2;
-
-    const startY =
-        imageRect.top +
-        imageRect.height / 2 -
-        startSize / 2;
-
-    const targetX =
-        cartRect.left +
-        cartRect.width / 2 -
-        12;
-
-    const targetY =
-        cartRect.top +
-        cartRect.height / 2 -
-        12;
-
-    flyingImage.className = 'cart-flying-image';
-
-    flyingImage.style.width = `${startSize}px`;
-    flyingImage.style.height = `${startSize}px`;
-    flyingImage.style.left = `${startX}px`;
-    flyingImage.style.top = `${startY}px`;
-
-    document.body.appendChild(flyingImage);
-
-    requestAnimationFrame(() => {
-        flyingImage.classList.add('cart-flying-image-active');
-
-        flyingImage.style.setProperty(
-            '--cart-target-x',
-            `${targetX - startX}px`,
-        );
-
-        flyingImage.style.setProperty(
-            '--cart-target-y',
-            `${targetY - startY}px`,
-        );
-    });
-
-    window.setTimeout(() => {
-        flyingImage.remove();
-
-        cartAnimating.value = false;
-
-        if (animationTimeout) {
-            clearTimeout(animationTimeout);
-        }
-    }, 720);
-};
-
-const handleCartAnimation = (event: Event) => {
-    const customEvent = event as CustomEvent<{
-        imageUrl?: string;
-    }>;
-
-    const imageUrl = customEvent.detail?.imageUrl;
-
-    if (!imageUrl) {
-        return;
-    }
-
-    cartAnimating.value = true;
-
-    animateToCart(imageUrl);
-
-    if (animationTimeout) {
-        clearTimeout(animationTimeout);
-    }
-
-    animationTimeout = setTimeout(() => {
-        cartAnimating.value = false;
-    }, 800);
 };
 
 /* =====================================
@@ -301,11 +191,6 @@ watch(cartCount, (newValue, oldValue) => {
 ===================================== */
 
 onMounted(() => {
-    window.addEventListener(
-        'sonrie-cart-animation',
-        handleCartAnimation,
-    );
-
     document.addEventListener(
         'click',
         handleDocumentClick,
@@ -318,11 +203,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener(
-        'sonrie-cart-animation',
-        handleCartAnimation,
-    );
-
     document.removeEventListener(
         'click',
         handleDocumentClick,
@@ -336,10 +216,6 @@ onBeforeUnmount(() => {
     if (animationTimeout) {
         clearTimeout(animationTimeout);
     }
-
-    document
-        .querySelectorAll('.cart-flying-image')
-        .forEach((element) => element.remove());
 });
 </script>
 
@@ -432,15 +308,15 @@ onBeforeUnmount(() => {
                     Clubes
                 </Link>
 
-                <Link
-                    href="/acerca"
+                <a
+                    href="/#nosotros"
                     class="landing-nav-link"
-                    :class="{ active: isActive('/acerca') }"
-                    :aria-current="isActive('/acerca') ? 'page' : undefined"
+                    :class="{ active: isAboutActive }"
+                    :aria-current="isAboutActive ? 'location' : undefined"
                     @click="menuOpen = false"
                 >
                     Acerca
-                </Link>
+                </a>
 
                 <div class="landing-mobile-auth">
                     <template v-if="page.props.auth.user">
@@ -674,39 +550,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* =========================================================
-   CART FLYING ANIMATION
-   ========================================================= */
-
-:global(.cart-flying-image) {
-    position: fixed;
-    z-index: 99999;
-    display: block;
-    object-fit: contain;
-    padding: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 14px 35px rgba(23, 43, 77, 0.2);
-    pointer-events: none;
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition:
-        transform 0.68s cubic-bezier(0.22, 0.8, 0.32, 1),
-        opacity 0.68s ease;
-}
-
-:global(.cart-flying-image-active) {
-    transform:
-        translate3d(
-            var(--cart-target-x),
-            var(--cart-target-y),
-            0
-        )
-        scale(0.18);
-    opacity: 0.35;
-}
-
 /* =========================================================
    CART BUTTON
    ========================================================= */
@@ -1122,7 +965,7 @@ onBeforeUnmount(() => {
 @media (max-width: 768px) {
     .cart-dropdown {
         position: fixed;
-        top: 76px;
+        top: calc(var(--landing-header-height) + 12px);
         right: 15px;
         width: min(390px, calc(100vw - 30px));
     }
@@ -1134,7 +977,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 480px) {
     .cart-dropdown {
-        top: 70px;
+        top: calc(var(--landing-header-height) + 6px);
         right: 10px;
         width: calc(100vw - 20px);
         border-radius: 16px;

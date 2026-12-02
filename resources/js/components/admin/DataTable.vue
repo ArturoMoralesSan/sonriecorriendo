@@ -82,7 +82,11 @@ const resolveColumnIcon = (
     }
 
     if (typeof column.icon === 'function') {
-        return column.icon(row);
+        return (
+            column.icon as (
+                row: Record<string, any>,
+            ) => Component | undefined
+        )(row);
     }
 
     return column.icon;

@@ -35,6 +35,17 @@
         #d95f91 100%
     );
 
+    /* Degradado del logotipo */
+    --landing-gradient-logo: linear-gradient(
+        90deg,
+        #52a9df 0%,
+        #6477b6 20%,
+        #652283 45%,
+        #8d276f 62%,
+        #b02758 78%,
+        #e02132 100%
+    );
+
     --landing-gradient-soft: linear-gradient(
         115deg,
         #eaf6fc 0%,
@@ -43,6 +54,8 @@
     );
 
     --landing-radius: 16px;
+
+    --landing-header-height: 104px;
 
     --landing-shadow:
         0 8px 25px rgba(24, 87, 130, 0.08);
@@ -88,7 +101,7 @@
 .landing-header {
     position: relative;
     z-index: 100;
-    height: 70px;
+    height: var(--landing-header-height);
     background: #ffffff;
     border-bottom: 1px solid rgba(226, 237, 246, 0.8);
 }
@@ -109,16 +122,16 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    width: 170px;
-    min-width: 170px;
+    width: 215px;
+    min-width: 215px;
     text-decoration: none;
 }
 
 .landing-logo-image {
     display: block;
-    width: 155px;
+    width: 205px;
     height: auto;
-    max-height: 58px;
+    max-height: 84px;
     object-fit: contain;
 }
 
@@ -138,9 +151,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    height: 70px;
+    height: var(--landing-header-height);
     color: #17416f;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     transition:
         color 0.2s ease,
@@ -626,31 +639,81 @@
 .landing-benefits-section {
     position: relative;
     z-index: 5;
-    margin-top: -1px;
+    padding: 34px 0 10px;
 }
 
 .landing-benefits-card {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    min-height: 112px;
-    padding: 17px 20px;
-    border: 1px solid rgba(225, 237, 246, 0.9);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.97);
-    box-shadow:
-        0 10px 25px rgba(31, 101, 145, 0.08);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
 }
 
 .landing-benefit {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 0 22px;
-    border-right: 1px solid #edf2f6;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 28px 24px 30px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    isolation: isolate;
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
 }
 
-.landing-benefit:last-child {
-    border-right: 0;
+/* Degradado del hover (el mismo de la card de eventos) */
+.landing-benefit::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background: linear-gradient(180deg, #249edb 0%, #1769a8 25%, #6753b7 57%, #d94c9a 100%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+/* Franja superior con el color de cada beneficio */
+.landing-benefit::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--benefit-gradient);
+}
+
+.landing-benefit:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.19);
+}
+
+.landing-benefit:hover::before {
+    opacity: 1;
+}
+
+.benefit-blue {
+    --benefit-color: #249edb;
+    --benefit-gradient: linear-gradient(135deg, #52a9df, #1769a8);
+}
+
+.benefit-purple {
+    --benefit-color: #6753b7;
+    --benefit-gradient: linear-gradient(135deg, #6477b6, #652283);
+}
+
+.benefit-pink {
+    --benefit-color: #d94c9a;
+    --benefit-gradient: linear-gradient(135deg, #8d276f, #d94c9a);
+}
+
+.benefit-red {
+    --benefit-color: #e02132;
+    --benefit-gradient: linear-gradient(135deg, #b02758, #e02132);
 }
 
 .landing-benefit-icon {
@@ -658,48 +721,113 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 68px;
-    height: 68px;
-    border-radius: 14px;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: var(--benefit-gradient);
+    box-shadow: 0 12px 24px rgba(18, 61, 114, 0.22);
+    color: #ffffff;
+    transition: transform 0.35s ease;
 }
 
-.benefit-blue {
-    background: #d9f1fc;
-    color: #249edb;
+.landing-benefit:hover .landing-benefit-icon {
+    transform: rotate(-6deg) scale(1.08);
 }
 
-.benefit-purple {
-    background: #eadfff;
-    color: #6753b7;
+/* Ícono gigante de fondo */
+.landing-benefit-mark {
+    position: absolute;
+    right: -26px;
+    bottom: -26px;
+    z-index: -1;
+    width: 140px;
+    height: 140px;
+    color: var(--benefit-color);
+    opacity: 0.09;
+    transition:
+        color 0.35s ease,
+        opacity 0.35s ease;
 }
 
-.benefit-pink {
-    background: #fde0ed;
-    color: #e13c82;
-}
-
-.benefit-green {
-    background: #d7f5f2;
-    color: #18b89a;
-}
-
-.landing-benefit-content {
-    min-width: 0;
+.landing-benefit:hover .landing-benefit-mark {
+    color: #ffffff;
+    opacity: 0.16;
 }
 
 .landing-benefit-content h3 {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     color: #123d72;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+    transition: color 0.35s ease;
 }
 
 .landing-benefit-content p {
-    max-width: 180px;
     margin: 0;
-    color: #65809f;
-    font-size: 10.5px;
-    line-height: 1.45;
+    color: #5d7594;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: color 0.35s ease;
+}
+
+.landing-benefit:hover h3,
+.landing-benefit:hover p {
+    color: #ffffff;
+}
+
+@media (max-width: 1000px) {
+    .landing-benefits-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .landing-benefits-section {
+        padding-top: 22px;
+    }
+
+    .landing-benefits-card {
+        gap: 12px;
+    }
+
+    .landing-benefit {
+        gap: 14px;
+        padding: 22px 16px;
+        border-radius: 18px;
+    }
+
+    .landing-benefit-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+    }
+
+    .landing-benefit-content h3 {
+        font-size: 17px;
+    }
+
+    .landing-benefit-content p {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .landing-benefit-mark {
+        width: 104px;
+        height: 104px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-benefit,
+    .landing-benefit::before,
+    .landing-benefit-icon,
+    .landing-benefit-mark,
+    .landing-benefit-content h3,
+    .landing-benefit-content p {
+        transition: none;
+    }
 }
 
 /* =========================================================
@@ -708,9 +836,11 @@
 
 .landing-section-header {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    text-align: center;
 }
 
 .landing-section-eyebrow {
@@ -723,15 +853,21 @@
 }
 
 .landing-section-title {
-    margin: 0;
-    color: #123d72;
-    font-size: 28px;
+    width: fit-content;
+    margin: 0 auto;
+    padding-bottom: 0.08em;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: 60px;
     font-weight: 800;
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
 }
 
 .landing-section-subtitle {
-    margin: 4px 0 0;
+    margin: 4px auto 0;
     color: #5d7594;
     font-size: 13px;
 }
@@ -748,6 +884,24 @@
 
 .landing-see-all:hover {
     color: var(--landing-pink-dark);
+}
+
+/* Título centrado y "Ver todos" alineado a la derecha */
+.landing-section-header .landing-see-all {
+    align-self: flex-end;
+}
+
+@media (min-width: 601px) {
+    .landing-section-header {
+        position: relative;
+    }
+
+    .landing-section-header .landing-see-all {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        margin: 0;
+    }
 }
 
 /* =========================================================
@@ -775,14 +929,15 @@
 
 .landing-events-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
 .landing-event-card {
     position: relative;
-    min-height: 390px;
-    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 560px;
     border: 0;
     border-radius: 20px;
     background: #123d72;
@@ -829,7 +984,7 @@
     inset: 0;
     z-index: 1;
     content: '';
-    background: linear-gradient(#123d7214 0% 28%, #123d7266 52%, #4295c8 100%);
+    background: linear-gradient(#123d7214 0%, #123d7240 18%, #123d72b3 38%, #12558ce0 65%, #1769a8 100%);
     transition:
         background 0.45s ease;
 }
@@ -884,12 +1039,11 @@
 }
 
 .landing-event-body {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    position: relative;
     z-index: 4;
-    padding: 24px 19px 18px;
+    width: 100%;
+    min-width: 0;
+    padding: 130px 19px 18px;
     color: #ffffff;
 }
 
@@ -1290,26 +1444,13 @@
     z-index: 2;
 }
 
-.landing-shop-section .landing-section-header {
-    align-items: center;
-    margin-bottom: 28px;
-}
-
-.landing-shop-section .landing-section-eyebrow {
-    color: #d94c9a;
-}
-
-.landing-shop-section .landing-section-title {
-    font-size: 30px;
-}
-
 .landing-shop-section .landing-section-subtitle {
     max-width: 520px;
 }
 
 .landing-shop-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -1999,20 +2140,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 88px;
+    min-height: 124px;
     gap: 30px;
 }
 
 .landing-logo-footer {
-    width: 145px;
-    min-width: 145px;
+    width: 180px;
+    min-width: 180px;
     transform: none;
 }
 
 .landing-logo-image-footer {
     display: block;
-    width: 145px;
-    max-height: 52px;
+    width: 180px;
+    max-height: 74px;
     height: auto;
     object-fit: contain;
 }
@@ -2021,13 +2162,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 30px;
+    flex-wrap: wrap;
+    gap: 12px 28px;
     flex: 1;
 }
 
 .landing-footer-nav a {
-    color: #47688c;
-    font-size: 10px;
+    color: #17416f;
+    font-size: 15px;
+    font-weight: 600;
     transition: color 0.2s ease;
 }
 
@@ -2045,9 +2188,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
     color: #174e85;
     transition:
         background-color 0.2s ease,
@@ -2063,14 +2206,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 45px;
-    border-top: 1px solid #eef2f5;
+    gap: 10px 24px;
+    min-height: 66px;
+    border-top: 1px solid #e4edf5;
 }
 
 .landing-footer-bottom p {
     margin: 0;
-    color: #91a1b3;
-    font-size: 9px;
+    color: #5d7594;
+    font-size: 14px;
 }
 
 .landing-footer-links {
@@ -2079,12 +2223,39 @@
 }
 
 .landing-footer-links a {
-    color: #91a1b3;
-    font-size: 9px;
+    color: #5d7594;
+    font-size: 14px;
 }
 
 .landing-footer-links a:hover {
     color: var(--landing-blue);
+}
+
+/* =========================================================
+   RESPONSIVE - 1320px (header)
+   ========================================================= */
+
+@media (max-width: 1320px) {
+    .landing-header-inner {
+        gap: 20px;
+    }
+
+    .landing-logo {
+        width: 165px;
+        min-width: 165px;
+    }
+
+    .landing-logo-image {
+        width: 165px;
+    }
+
+    .landing-nav {
+        gap: 18px;
+    }
+
+    .landing-nav-link {
+        font-size: 13px;
+    }
 }
 
 /* =========================================================
@@ -2096,26 +2267,37 @@
         width: min(100% - 36px, 1080px);
     }
 
+    .landing-header-inner {
+        gap: 12px;
+    }
+
+    .landing-logo {
+        width: 145px;
+        min-width: 145px;
+    }
+
+    .landing-logo-image {
+        width: 145px;
+    }
+
     .landing-nav {
-        gap: 20px;
+        gap: 12px;
+    }
+
+    .landing-nav-link {
+        font-size: 12px;
+    }
+
+    .landing-header-actions {
+        gap: 6px;
+    }
+
+    .landing-header-actions .landing-btn-login {
+        min-width: 0;
     }
 
     .landing-header-actions .landing-btn {
-        padding: 0 14px;
-    }
-
-    .landing-benefit {
-        padding: 0 13px;
-        gap: 10px;
-    }
-
-    .landing-benefit-icon {
-        width: 58px;
-        height: 58px;
-    }
-
-    .landing-benefit-content p {
-        font-size: 9.5px;
+        padding: 0 10px;
     }
 
     .landing-experience-grid {
@@ -2158,8 +2340,8 @@
    ========================================================= */
 
 @media (max-width: 900px) {
-    .landing-header {
-        height: 64px;
+    :root {
+        --landing-header-height: 86px;
     }
 
     .landing-nav {
@@ -2176,7 +2358,7 @@
 
     .landing-nav.landing-nav-open {
         position: absolute;
-        top: 64px;
+        top: var(--landing-header-height);
         right: 0;
         left: 0;
         display: flex;
@@ -2231,24 +2413,6 @@
 
     .landing-hero-message {
         margin-right: 10px;
-    }
-
-    .landing-benefits-card {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .landing-benefit:nth-child(2) {
-        border-right: 0;
-    }
-
-    .landing-benefit:nth-child(-n + 2) {
-        padding-bottom: 12px;
-        border-bottom: 1px solid #edf2f6;
-    }
-
-    .landing-benefit:nth-child(n + 3) {
-        padding-top: 12px;
     }
 
     .landing-events-grid,
@@ -2318,13 +2482,13 @@
     }
 
     .landing-logo {
-        width: 125px;
-        min-width: 125px;
+        width: 160px;
+        min-width: 160px;
     }
 
     .landing-logo-image {
-        width: 125px;
-        max-height: 48px;
+        width: 160px;
+        max-height: 66px;
     }
 
     .landing-header-actions {
@@ -2407,53 +2571,16 @@
        BENEFITS
        ----------------------------------------------------- */
 
-    .landing-benefits-section {
-        margin-top: 0;
-        padding: 15px 0 0;
-    }
-
-    .landing-benefits-card {
-        grid-template-columns: 1fr;
-        padding: 10px 13px;
-    }
-
-    .landing-benefit,
-    .landing-benefit:nth-child(n) {
-        min-height: 78px;
-        padding: 9px 3px;
-        border-right: 0;
-        border-bottom: 1px solid #edf2f6;
-    }
-
-    .landing-benefit:last-child {
-        border-bottom: 0;
-    }
-
-    .landing-benefit-icon {
-        width: 52px;
-        height: 52px;
-    }
-
-    .landing-benefit-content h3 {
-        font-size: 11.5px;
-    }
-
-    .landing-benefit-content p {
-        max-width: none;
-        font-size: 10px;
-    }
-
     /* -----------------------------------------------------
        HEADERS
        ----------------------------------------------------- */
 
     .landing-section-header {
-        align-items: flex-start;
-        gap: 15px;
+        margin-bottom: 20px;
     }
 
     .landing-section-title {
-        font-size: 25px;
+        font-size: 42px;
     }
 
     .landing-section-subtitle {
@@ -2461,7 +2588,6 @@
     }
 
     .landing-see-all {
-        margin-top: 12px;
         font-size: 10px;
         white-space: nowrap;
     }
@@ -2489,7 +2615,7 @@
     }
 
     .landing-event-body {
-        padding: 20px 17px 16px;
+        padding: 120px 17px 16px;
     }
 
     .landing-event-title {
@@ -2672,12 +2798,12 @@
     }
 
     .landing-logo-footer {
-        width: 145px;
-        min-width: 145px;
+        width: 180px;
+        min-width: 180px;
     }
 
     .landing-logo-image-footer {
-        width: 145px;
+        width: 180px;
     }
 
     .landing-footer-nav {
@@ -2692,8 +2818,9 @@
     .landing-footer-bottom {
         flex-direction: column;
         justify-content: center;
-        gap: 8px;
-        padding: 13px 0;
+        gap: 10px;
+        padding: 18px 0;
+        text-align: center;
     }
 }
 
@@ -2761,7 +2888,7 @@
     }
 
     .landing-logo-image {
-        width: 115px;
+        width: 150px;
     }
 }
 

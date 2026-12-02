@@ -4,6 +4,11 @@ import {
     ArrowRight,
     Star,
 } from 'lucide-vue-next';
+import { reactive } from 'vue';
+
+import RouteMapCanvas from '@/components/landing/RouteMapCanvas.vue';
+import type { RouteDistance, RoutePoint } from '@/lib/routeDetail';
+import { hasMapContent, isPlaced } from '@/lib/routeDetail';
 
 interface RouteMedia {
     id: number;
@@ -20,6 +25,8 @@ interface RouteItem {
     description: string | null;
     is_active: boolean;
     sort_order: number;
+    map_image?: string | null;
+    distances?: RouteDistance[] | null;
     media: RouteMedia[];
 }
 
@@ -27,9 +34,12 @@ const props = withDefaults(
     defineProps<{
         routes: RouteItem[];
         showAllLink?: boolean;
+        /** Mostrar solo el mapa con sus puntos, si la ruta los tiene. */
+        mapOnly?: boolean;
     }>(),
     {
         showAllLink: true,
+        mapOnly: false,
     },
 );
 
@@ -69,6 +79,22 @@ function hasVideo(route: RouteItem): boolean {
     return getFirstVideo(route) !== null;
 }
 
+/** Primera distancia con camino o puntos ubicados en el mapa. */
+function getMapDistance(route: RouteItem): RouteDistance | null {
+    return (route.distances ?? []).find(hasMapContent) ?? null;
+}
+
+function getMapPoints(route: RouteItem): RoutePoint[] {
+    return (getMapDistance(route)?.points ?? []).filter(isPlaced);
+}
+
+function showsMap(route: RouteItem): boolean {
+    return props.mapOnly && !!route.map_image && getMapDistance(route) !== null;
+}
+
+/** Punto resaltado en cada mapa (por id de ruta). */
+const activePoints = reactive<Record<number, number | null>>({});
+
 function getRouteUrl(route: RouteItem): string {
     return `/rutas/${route.id}`;
 }
@@ -107,9 +133,36 @@ function getRouteUrl(route: RouteItem): string {
             </div>
 
             <div class="landing-experience-grid landing-routes-grid">
-                <a
+                <template
                     v-for="route in props.routes"
                     :key="route.id"
+                >
+                <article
+                    v-if="showsMap(route)"
+                    class="landing-route-map"
+                >
+                    <RouteMapCanvas
+                        :image="getMediaUrl(route.map_image!)"
+                        :points="getMapPoints(route)"
+                        :path="getMapDistance(route)?.path"
+                        :alt="`Mapa del recorrido de ${route.title}`"
+                        :active="activePoints[route.id] ?? null"
+                        connect
+                        @select="activePoints[route.id] = $event"
+                        @mouseleave="activePoints[route.id] = null"
+                    />
+
+                    <a
+                        :href="getRouteUrl(route)"
+                        class="landing-route-map-link"
+                    >
+                        {{ route.title }}
+                        <ArrowRight :size="20" />
+                    </a>
+                </article>
+
+                <a
+                    v-else
                     :href="getRouteUrl(route)"
                     class="landing-route-card"
                     :aria-label="`${route.title}${hasVideo(route) ? ', video del recorrido disponible' : ''}`"
@@ -183,6 +236,7 @@ function getRouteUrl(route: RouteItem): string {
                         </div>
                     </div>
                 </a>
+                </template>
             </div>
         </div>
     </section>
@@ -194,6 +248,58 @@ function getRouteUrl(route: RouteItem): string {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px;
+}
+
+/* Solo mapa con puntos (inicio): colores de la card de eventos */
+.landing-route-map {
+    position: relative;
+    align-self: start;
+    min-width: 0;
+    padding: 4px;
+    border-radius: 20px;
+    background: linear-gradient(#123d72 0%, #12558c 65%, #1769a8 100%);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    isolation: isolate;
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+/* Degradado del hover, en una capa para poder animarlo */
+.landing-route-map::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #249edb 0%, #1769a8 25%, #6753b7 57%, #d94c9a 100%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.landing-route-map:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.19);
+}
+
+.landing-route-map:hover::before {
+    opacity: 1;
+}
+
+.landing-route-map :deep(.route-canvas img) {
+    border-radius: 16px 16px 0 0;
+}
+
+.landing-route-map-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
 }
 
 /* Tarjeta con marco degradado */
@@ -563,6 +669,8 @@ function getRouteUrl(route: RouteItem): string {
 
 /* Movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
+    .landing-route-map,
+    .landing-route-map::before,
     .landing-route-card,
     .landing-route-media img,
     .landing-route-video-thumbnail,

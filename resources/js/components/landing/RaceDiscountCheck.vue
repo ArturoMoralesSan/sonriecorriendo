@@ -188,26 +188,38 @@ async function check() {
 <style scoped>
 .discount-check {
     display: flex;
-    gap: 18px;
+    position: relative;
+    gap: 24px;
     align-items: flex-start;
-    max-width: 720px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 24px;
-    border: 1px solid rgba(36, 158, 219, 0.25);
-    border-radius: 18px;
+    padding: 36px 32px;
+    overflow: hidden;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 10px 30px rgba(15, 40, 70, 0.06);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+}
+
+.discount-check::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--landing-gradient-logo);
 }
 
 .discount-check__icon {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: rgba(36, 158, 219, 0.12);
-    color: #1769a8;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #52a9df, #1769a8);
+    box-shadow: 0 12px 24px rgba(18, 61, 114, 0.22);
+    color: #fff;
 }
 
 .discount-check__body {
@@ -216,14 +228,18 @@ async function check() {
 }
 
 .discount-check__body h3 {
-    margin: 0 0 4px;
-    font-size: 18px;
+    margin: 0 0 6px;
+    color: #123d72;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
 }
 
 .discount-check__body p {
-    margin: 0 0 14px;
-    color: #5b6573;
-    font-size: 14px;
+    margin: 0 0 18px;
+    color: #4a617d;
+    font-size: 16px;
+    line-height: 1.55;
 }
 
 .discount-check__body p.discount-check__amount {
@@ -241,15 +257,15 @@ async function check() {
 .discount-check__input {
     flex: 1 1 150px;
     min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid #d6dde6;
-    border-radius: 11px;
-    font-size: 14px;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid #c5d5e4;
+    border-radius: 14px;
+    font-size: 16px;
 }
 
 .discount-check__input--folio {
-    flex: 0 1 140px;
-    font-family: ui-monospace, monospace;
+    flex: 0 1 190px;
 }
 
 .discount-check__button {
@@ -257,12 +273,13 @@ async function check() {
     gap: 7px;
     align-items: center;
     justify-content: center;
-    padding: 12px 18px;
+    min-height: 52px;
+    padding: 0 22px;
     border: 0;
-    border-radius: 11px;
+    border-radius: 14px;
     background: linear-gradient(135deg, #249edb, #1769a8);
     color: #fff;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -300,7 +317,15 @@ async function check() {
 @media (max-width: 560px) {
     .discount-check {
         flex-direction: column;
-        padding: 18px;
+        padding: 28px 20px;
+    }
+
+    .discount-check__body {
+        width: 100%;
+    }
+
+    .discount-check__input {
+        flex: 0 0 auto;
     }
 
     .discount-check__form > * {

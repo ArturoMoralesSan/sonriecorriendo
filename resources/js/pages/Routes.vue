@@ -49,6 +49,7 @@ defineProps<{
             <LandingRoutes
                 :routes="routes"
                 :show-all-link="false"
+                :map-only="true"
             />
         </main>
 

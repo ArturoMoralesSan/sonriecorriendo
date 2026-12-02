@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import {
     Head,
     Link,
     router,
 } from '@inertiajs/vue3'
+import type { ApexOptions } from 'apexcharts'
 import {
     ArrowUpRight,
     CalendarDays,
@@ -16,6 +16,7 @@ import {
     TrendingUp,
     Users,
 } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
 import VueApexCharts from 'vue3-apexcharts'
 
 import admin from '@/routes/admin'
@@ -240,7 +241,7 @@ const revenueSeries = computed(() => [
     },
 ])
 
-const revenueChartOptions = computed(() => ({
+const revenueChartOptions = computed<ApexOptions>(() => ({
     chart: {
         type: 'area',
 
@@ -387,7 +388,7 @@ const productChartColors = [
     '#B9C7D5',
 ]
 
-const productChartOptions = computed(() => ({
+const productChartOptions = computed<ApexOptions>(() => ({
     chart: {
         type: 'donut',
 
@@ -489,7 +490,7 @@ const registrationSeries = computed(() => [
     },
 ])
 
-const registrationChartOptions = computed(() => ({
+const registrationChartOptions = computed<ApexOptions>(() => ({
     chart: {
         type: 'bar',
 
@@ -589,7 +590,7 @@ const paymentMethodColors = [
     '#F59E0B',
 ]
 
-const paymentMethodChartOptions = computed(
+const paymentMethodChartOptions = computed<ApexOptions>(
     () => ({
         chart: {
             type: 'donut',

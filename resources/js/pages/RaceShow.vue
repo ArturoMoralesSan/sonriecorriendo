@@ -375,26 +375,6 @@ const genderLabel = (
 |--------------------------------------------------------------------------
 */
 
-const formatDateOnly = (
-    value: string | null | undefined,
-) => {
-    if (!value) {
-        return null;
-    }
-
-    const stringValue = String(value);
-
-    if (stringValue.includes('T')) {
-        return stringValue.split('T')[0];
-    }
-
-    if (stringValue.includes(' ')) {
-        return stringValue.split(' ')[0];
-    }
-
-    return stringValue;
-};
-
 /*
 |--------------------------------------------------------------------------
 | IMÁGENES
@@ -898,11 +878,12 @@ onBeforeUnmount(() => {
                                 <span>Distancias</span>
 
                                 <strong>
+                                    {{ race.distances?.length || 0 }}
                                     {{
-                                        race.distances?.length ||
-                                        0
+                                        race.distances?.length === 1
+                                            ? 'opción'
+                                            : 'opciones'
                                     }}
-                                    opciones
                                 </strong>
                             </div>
                         </div>
@@ -1381,9 +1362,7 @@ onBeforeUnmount(() => {
                                     <strong>
                                         {{
                                             formatDate(
-                                                formatDateOnly(
-                                                    race.registration_opens_at,
-                                                ),
+                                                race.registration_opens_at,
                                             )
                                         }}
                                     </strong>
@@ -1399,9 +1378,7 @@ onBeforeUnmount(() => {
                                     <strong>
                                         {{
                                             formatDate(
-                                                formatDateOnly(
-                                                    race.registration_closes_at,
-                                                ),
+                                                race.registration_closes_at,
                                             )
                                         }}
                                     </strong>
@@ -2102,7 +2079,7 @@ onBeforeUnmount(() => {
 }
 
 .race-container {
-    width: min(1180px, calc(100% - 40px));
+    width: min(1280px, calc(100% - 48px));
     margin: 0 auto;
 }
 
@@ -2118,8 +2095,6 @@ onBeforeUnmount(() => {
     align-items: stretch;
 
     min-height: 500px;
-
-    overflow: hidden;
 
     background:
         linear-gradient(
@@ -2173,12 +2148,15 @@ onBeforeUnmount(() => {
 
     filter: blur(10px);
 
+    /* Recorta lo que sale del hero (que no usa overflow: hidden para
+       no cortar el menú del calendario). */
+    clip-path: inset(-20px 180px 270px -20px);
+
     pointer-events: none;
 }
 
 .race-hero-overlay {
     position: relative;
-    z-index: 1;
 
     width: 100%;
 
@@ -2188,16 +2166,19 @@ onBeforeUnmount(() => {
     background:
         linear-gradient(
             90deg,
-            rgba(18, 85, 140, 0.88) 0%,
-            rgba(23, 105, 168, 0.66) 42%,
-            rgba(36, 158, 219, 0.28) 68%,
-            rgba(217, 76, 154, 0.17) 100%
+            rgba(18, 61, 114, 0.9) 0%,
+            rgba(23, 105, 168, 0.8) 38%,
+            rgba(103, 83, 183, 0.75) 68%,
+            rgba(190, 50, 128, 0.72) 100%
         );
 }
 
 .race-hero-content {
-    /* Sin max-width: el h1 ya limita su ancho (850px) y así la
-       cuenta regresiva se centra respecto a toda la página. */
+    /* Sin max-width: todo el hero se centra respecto a la página. */
+    text-align: center;
+    position: relative;
+    z-index: 6; /* el menú del calendario queda sobre las tarjetas de resumen */
+
     padding: 78px 0 88px;
 }
 
@@ -2229,9 +2210,9 @@ onBeforeUnmount(() => {
 }
 
 .race-hero h1 {
-    max-width: 850px;
+    max-width: 1000px;
 
-    margin: 0;
+    margin: 0 auto;
 
     color: #fff;
 
@@ -2300,147 +2281,199 @@ onBeforeUnmount(() => {
 .race-summary {
     position: relative;
     z-index: 5;
-
     margin-top: -42px;
 }
 
 .race-summary-grid {
     display: grid;
-
-    grid-template-columns: repeat(4, 1fr);
-
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
 }
 
 .race-summary-card {
-    min-height: 94px;
+    --tone: linear-gradient(135deg, #52a9df, #1769a8);
 
+    position: relative;
     display: flex;
     align-items: center;
-
-    gap: 13px;
-
-    padding: 17px;
-
-    border: 1px solid #e1ebf3;
-    border-radius: 16px;
-
-    background: rgba(255, 255, 255, 0.98);
-
-    box-shadow:
-        0 15px 38px rgba(23, 43, 77, 0.08),
-        0 3px 9px rgba(23, 43, 77, 0.025);
-
+    gap: 16px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 26px 20px 22px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    isolation: isolate;
     transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
 }
 
-.race-summary-card:hover {
-    transform: translateY(-3px);
-
-    box-shadow:
-        0 20px 45px rgba(23, 43, 77, 0.11);
+.race-summary-card:nth-child(2) {
+    --tone: linear-gradient(135deg, #6477b6, #652283);
 }
 
-.race-summary-card svg {
+.race-summary-card:nth-child(3) {
+    --tone: linear-gradient(135deg, #8d276f, #d94c9a);
+}
+
+.race-summary-card:nth-child(4) {
+    --tone: linear-gradient(135deg, #b02758, #e02132);
+}
+
+/* Franja superior con el color de cada dato */
+.race-summary-card::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--tone);
+}
+
+/* Degradado del hover (el de la card de eventos) */
+.race-summary-card::before,
+.race-location-card::before,
+.distance-card::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background: linear-gradient(180deg, #249edb 0%, #1769a8 25%, #6753b7 57%, #d94c9a 100%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.race-summary-card:hover,
+.race-location-card:hover,
+.distance-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.19);
+}
+
+.race-summary-card:hover::before,
+.race-location-card:hover::before,
+.distance-card:hover::before {
+    opacity: 1;
+}
+
+.race-summary-card > svg {
     flex-shrink: 0;
-
-    color: #249edb;
+    width: 62px;
+    height: 62px;
+    padding: 16px;
+    border-radius: 19px;
+    background: var(--tone);
+    box-shadow: 0 12px 24px rgba(18, 61, 114, 0.22);
+    color: #fff;
+    transition: transform 0.35s ease;
 }
 
-.race-summary-card:nth-child(4) svg {
-    color: #d94c9a;
+.race-summary-card:hover > svg {
+    transform: rotate(-6deg) scale(1.08);
 }
 
 .race-summary-card div {
     display: flex;
     flex-direction: column;
-
     gap: 4px;
-
     min-width: 0;
 }
 
 .race-summary-card span {
-    color: #8492a6;
-
-    font-size: 10px;
+    color: #5d7594;
+    font-size: 12px;
     font-weight: 800;
-
-    letter-spacing: 0.45px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
+    transition: color 0.35s ease;
 }
 
 .race-summary-card strong {
-    color: #172b4d;
-
-    font-size: 13px;
-    line-height: 1.35;
+    color: #123d72;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    transition: color 0.35s ease;
 }
 
+.race-summary-card:hover span,
+.race-summary-card:hover strong {
+    color: #fff;
+}
 
 /* =========================================================
    SECTIONS
    ========================================================= */
 
 .race-section {
-    padding: 62px 0;
+    position: relative;
+    padding: 80px 0;
+    background: #f8fafc;
 }
 
 .race-section-light {
-    background:
-        linear-gradient(
-            180deg,
-            #f5f9fc 0%,
-            #eef7fc 100%
-        );
+    overflow: hidden;
+    background: linear-gradient(115deg, #f5fbff 0%, #ffffff 52%, #fff6fb 100%);
+}
+
+.race-section-light::after {
+    position: absolute;
+    right: -220px;
+    bottom: -260px;
+    width: 800px;
+    height: 800px;
+    content: '';
+    background: url('/images/diseno-diagonal.svg') center / contain no-repeat;
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.race-section > .race-container {
+    position: relative;
+    z-index: 1;
 }
 
 .race-section-heading {
-    max-width: 760px;
-
-    margin-bottom: 30px;
+    max-width: 900px;
+    margin: 0 auto 36px;
+    text-align: center;
 }
 
 .race-section-kicker {
     display: block;
-
-    margin-bottom: 7px;
-
+    margin-bottom: 8px;
     color: #249edb;
-
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
 .race-section-heading h2 {
-    margin: 0;
-
-    color: #172b4d;
-
-    font-size: clamp(30px, 3.5vw, 44px);
-    line-height: 1.05;
-    letter-spacing: -1.7px;
+    width: fit-content;
+    margin: 0 auto;
+    padding-bottom: 0.1em;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: clamp(42px, 5vw, 60px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
     font-weight: 800;
-
     text-wrap: balance;
 }
 
 .race-section-heading p {
     max-width: 650px;
-
-    margin: 11px 0 0;
-
-    color: #718096;
-
-    font-size: 15px;
+    margin: 8px auto 0;
+    color: #5d7594;
+    font-size: 16px;
     line-height: 1.6;
 }
-
 
 /* =========================================================
    DETAILS
@@ -2448,547 +2481,442 @@ onBeforeUnmount(() => {
 
 .race-details-grid {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.45fr)
-        minmax(300px, 0.8fr);
-
-    gap: 16px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
+    gap: 20px;
 }
 
 .race-description-card,
-.race-location-card {
+.race-location-card,
+.race-extra-card {
     position: relative;
-
-    padding: 25px;
-
-    border: 1px solid #e2ebf2;
-    border-radius: 18px;
-
+    overflow: hidden;
+    padding: 36px 32px;
+    border-radius: 20px;
     background: #fff;
-
-    box-shadow:
-        0 10px 30px rgba(23, 43, 77, 0.045);
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
 }
 
-.race-description-card:hover,
-.race-location-card:hover {
-    border-color: #d3e3ee;
-
-    box-shadow:
-        0 15px 35px rgba(23, 43, 77, 0.07);
+.race-description-card::after,
+.race-extra-card::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--landing-gradient-logo);
 }
 
 .race-description-card h3,
-.race-location-card h3 {
-    margin: 0 0 12px;
-
-    color: #172b4d;
-
-    font-size: 19px;
+.race-location-card h3,
+.race-extra-card h3 {
+    margin: 0 0 14px;
+    color: #123d72;
+    font-size: 25px;
     font-weight: 800;
+    letter-spacing: -0.5px;
 }
 
-.race-description {
-    color: #52647a;
-
-    font-size: 14px;
-    line-height: 1.75;
-
+.race-description,
+.race-extra-card div {
+    color: #4a617d;
+    font-size: 16px;
+    line-height: 1.7;
     white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .race-empty {
     margin: 0;
-
-    color: #94a3b8;
-
+    color: #5d7594;
     line-height: 1.65;
 }
 
 .race-location-card {
     display: flex;
-    align-items: flex-start;
-
-    gap: 14px;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    background: linear-gradient(#123d72 0%, #12558c 65%, #1769a8 100%);
+    color: #fff;
+    isolation: isolate;
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
 }
 
-.race-location-icon {
-    width: 46px;
-    height: 46px;
-
+.race-location-icon,
+.distance-icon,
+.registration-icon,
+.results-icon {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    width: 72px;
+    height: 72px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 24px rgba(7, 35, 65, 0.2);
+    color: #fff;
+    backdrop-filter: blur(8px);
+}
 
-    flex-shrink: 0;
+.race-location-icon svg,
+.distance-icon svg,
+.registration-icon svg,
+.results-icon svg {
+    width: 34px;
+    height: 34px;
+}
 
-    border: 1px solid #d5eaf6;
-    border-radius: 13px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #eaf6fc,
-            #f8eaf3
-        );
-
-    color: #249edb;
+.race-location-card h3 {
+    margin-bottom: 8px;
+    color: #fff;
 }
 
 .race-location-card p {
     margin: 3px 0 0;
-
-    color: #64748b;
-
-    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
-
 
 /* =========================================================
    DISTANCES
    ========================================================= */
 
 .distance-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-
-    gap: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
 }
 
 .distance-card {
+    position: relative;
     display: flex;
+    flex: 1 1 360px;
     flex-direction: column;
-
-    padding: 21px;
-
-    border: 1px solid #e0eaf2;
-    border-radius: 18px;
-
-    background: #fff;
-
-    box-shadow:
-        0 10px 30px rgba(23, 43, 77, 0.045);
-
+    max-width: 630px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 30px 28px;
+    border-radius: 20px;
+    background: linear-gradient(#123d72 0%, #12558c 65%, #1769a8 100%);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    color: #fff;
+    isolation: isolate;
     transition:
-        transform 0.22s ease,
-        box-shadow 0.22s ease,
-        border-color 0.22s ease;
-}
-
-.distance-card:hover {
-    transform: translateY(-4px);
-
-    border-color: #cfe2ee;
-
-    box-shadow:
-        0 18px 42px rgba(23, 43, 77, 0.08);
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
 }
 
 .distance-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 10px;
-}
-
-.distance-icon {
-    width: 45px;
-    height: 45px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: 1px solid #d3ebf8;
-    border-radius: 13px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #eaf6fc,
-            #f7edf5
-        );
-
-    color: #249edb;
 }
 
 .distance-capacity {
     display: inline-flex;
     align-items: center;
-
-    gap: 4px;
-
-    padding: 5px 8px;
-
+    gap: 6px;
+    padding: 8px 14px;
     border-radius: 999px;
-
-    background: #f5f8fb;
-
-    color: #718096;
-
-    font-size: 10px;
-    font-weight: 700;
+    background: rgba(255, 255, 255, 0.93);
+    color: #1769a8;
+    font-size: 13px;
+    font-weight: 800;
 }
 
 .distance-card h3 {
-    margin: 18px 0 4px;
-
-    color: #172b4d;
-
-    font-size: 24px;
+    margin: 22px 0 0;
+    color: #fff;
+    font-size: 40px;
     font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
 }
 
 .distance-start {
     display: flex;
     align-items: center;
-
-    gap: 6px;
-
-    margin-top: 8px;
-
-    color: #718096;
-
-    font-size: 12px;
+    gap: 7px;
+    margin-top: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
 }
-
-.distance-start svg {
-    color: #d94c9a;
-}
-
-
-/* =========================================================
-   DISTANCE DETAILS
-   ========================================================= */
 
 .distance-prices,
 .distance-inclusions,
 .distance-categories {
-    margin-top: 18px;
-    padding-top: 16px;
-
-    border-top: 1px solid #edf2f7;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .distance-prices h4,
 .distance-inclusions h4,
 .distance-categories h4 {
-    margin: 0 0 9px;
-
-    color: #172b4d;
-
-    font-size: 12px;
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 13px;
     font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    opacity: 0.9;
 }
 
 .price-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.13);
+}
 
-    gap: 10px;
-
-    padding: 8px 0;
+.price-row + .price-row {
+    margin-top: 10px;
 }
 
 .price-row > div {
     display: flex;
     flex-direction: column;
-
-    gap: 2px;
-
+    gap: 3px;
     min-width: 0;
 }
 
 .price-name {
-    color: #172b4d;
-
-    font-size: 12px;
+    color: #fff;
+    font-size: 16px;
     font-weight: 800;
+    overflow-wrap: anywhere;
 }
 
 .price-row span {
-    color: #94a3b8;
-
-    font-size: 9px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
     line-height: 1.4;
 }
 
 .price-row .price-value {
-    color: #d94c9a;
-
-    font-size: 16px;
+    color: #fff;
+    font-size: 24px;
     font-weight: 800;
-
     white-space: nowrap;
 }
 
 .distance-inclusions ul {
-    display: flex;
-    flex-direction: column;
-
-    gap: 7px;
-
-    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px 16px;
     margin: 0;
-
+    padding: 0;
     list-style: none;
 }
 
 .distance-inclusions li {
     display: flex;
     align-items: flex-start;
-
-    gap: 7px;
-
-    color: #52647a;
-
-    font-size: 12px;
-    line-height: 1.45;
+    gap: 9px;
+    font-size: 15px;
+    line-height: 1.4;
 }
 
 .distance-inclusions li > svg {
     flex-shrink: 0;
-
-    margin-top: 2px;
-
-    color: #18b89a;
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1769a8;
+    stroke-width: 3;
 }
 
 .distance-inclusions li span {
     display: flex;
     flex-direction: column;
-
     gap: 1px;
 }
 
 .distance-inclusions li small {
-    color: #94a3b8;
-
-    font-size: 10px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
 }
 
 .category-list {
     display: flex;
     flex-wrap: wrap;
-
-    gap: 6px;
+    gap: 8px;
 }
 
 .category-tag {
     display: inline-flex;
     align-items: center;
-
-    gap: 4px;
-
-    padding: 6px 8px;
-
-    border: 1px solid #e4ebf1;
-    border-radius: 8px;
-
-    background: #f7f9fb;
-
-    color: #52647a;
-
-    font-size: 10px;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 13px;
     font-weight: 700;
 }
 
-.category-tag svg {
-    color: #d94c9a;
-}
-
 .category-tag small {
-    color: #94a3b8;
-
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
     font-weight: 500;
 }
 
-
-/* =========================================================
-   BUTTON
-   ========================================================= */
-
+/* El botón queda al fondo aunque las cards tengan distinto contenido */
 .distance-button {
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 7px;
-
-    margin-top: 18px;
-
-    padding: 12px 16px;
-
-    border-radius: 11px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #249edb,
-            #1769a8
-        );
-
-    box-shadow:
-        0 8px 18px rgba(36, 158, 219, 0.15);
-
-    color: #fff;
-
-    font-size: 13px;
+    gap: 8px;
+    min-height: 52px;
+    margin-top: auto;
+    padding: 0 18px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(7, 35, 65, 0.2);
+    color: #1769a8;
+    font-size: 16px;
     font-weight: 800;
-
     text-decoration: none;
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        background 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
 .distance-button:hover {
     transform: translateY(-2px);
-
-    background:
-        linear-gradient(
-            135deg,
-            #1769a8,
-            #d94c9a
-        );
-
-    box-shadow:
-        0 11px 23px rgba(217, 76, 154, 0.17);
 }
 
+.distance-card > :has(+ .distance-button) {
+    margin-bottom: 24px;
+}
 
 /* =========================================================
-   REGISTRATION
+   REGISTRATION (cintilla como Resultados / Próximamente)
    ========================================================= */
 
-.registration-card {
+.registration-card,
+.results-card {
     position: relative;
-
     display: flex;
     align-items: center;
-
-    gap: 20px;
-
+    gap: 28px;
     overflow: hidden;
-
-    padding: 28px;
-
-    border: 1px solid #d8eaf4;
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #eaf6fc 0%,
-            #fff 55%,
-            #fdf2f8 100%
-        );
-
-    box-shadow:
-        0 14px 38px rgba(23, 43, 77, 0.055);
-}
-
-.registration-card::after {
-    content: '';
-
-    position: absolute;
-
-    width: 180px;
-    height: 180px;
-
-    right: -70px;
-    top: -90px;
-
-    border-radius: 50%;
-
-    background: rgba(217, 76, 154, 0.07);
-}
-
-.registration-icon {
-    position: relative;
-    z-index: 1;
-
-    width: 55px;
-    height: 55px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    border-radius: 15px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #249edb,
-            #d94c9a
-        );
-
-    box-shadow:
-        0 9px 22px rgba(217, 76, 154, 0.15);
-
+    padding: 48px 56px;
+    border-radius: 24px;
+    background: linear-gradient(110deg, #249edb 0%, #1769a8 28%, #6753b7 62%, #d94c9a 100%);
+    box-shadow: 0 16px 35px rgba(23, 43, 77, 0.15);
     color: #fff;
 }
 
-.registration-content {
+.registration-card::before,
+.results-card::before,
+.registration-card::after,
+.results-card::after {
+    position: absolute;
+    content: '';
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+}
+
+.registration-card::before,
+.results-card::before {
+    top: -150px;
+    right: 22%;
+    width: 360px;
+    height: 360px;
+}
+
+.registration-card::after,
+.results-card::after {
+    right: -100px;
+    bottom: -180px;
+    width: 420px;
+    height: 420px;
+}
+
+.registration-icon,
+.registration-content,
+.results-icon,
+.results-content {
     position: relative;
     z-index: 1;
 }
 
-.registration-content h2 {
+.registration-content {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.registration-content .race-section-kicker {
+    width: 100%;
+    margin-bottom: -16px;
+}
+
+.registration-content .race-section-kicker,
+.results-content .race-section-kicker {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.registration-content h2,
+.results-content h2 {
     margin: 0;
-
-    color: #172b4d;
-
-    font-size: 24px;
+    color: #fff;
+    font-size: clamp(30px, 3.4vw, 44px);
     font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.08;
 }
 
 .registration-dates {
     display: flex;
     flex-wrap: wrap;
-
-    gap: 32px;
-
-    margin-top: 14px;
+    gap: 14px;
 }
 
 .registration-dates div {
     display: flex;
     flex-direction: column;
-
-    gap: 3px;
+    gap: 4px;
+    padding: 18px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
 }
 
 .registration-dates span {
-    color: #718096;
-
-    font-size: 10px;
-    font-weight: 700;
-
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
 }
 
 .registration-dates strong {
-    color: #172b4d;
-
-    font-size: 13px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
 }
-
 
 /* =========================================================
    GALLERY
@@ -2999,23 +2927,22 @@ onBeforeUnmount(() => {
 
     grid-template-columns: repeat(4, 1fr);
 
-    gap: 10px;
+    gap: 18px;
 }
 
 .race-gallery-item {
     position: relative;
 
-    height: 205px;
+    height: 260px;
 
     overflow: hidden;
 
-    border: 1px solid #dce7ef;
-    border-radius: 14px;
+    border: 0;
+    border-radius: 20px;
 
     background: #e5edf4;
 
-    box-shadow:
-        0 9px 24px rgba(23, 43, 77, 0.05);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
 }
 
 .race-gallery-button {
@@ -3279,138 +3206,39 @@ onBeforeUnmount(() => {
    RESULTS
    ========================================================= */
 
-.results-card {
-    position: relative;
-
-    display: flex;
-    align-items: center;
-
-    gap: 20px;
-
-    overflow: hidden;
-
-    padding: 29px;
-
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            110deg,
-            #12558c 0%,
-            #1769a8 45%,
-            #249edb 72%,
-            #d94c9a 100%
-        );
-
-    box-shadow:
-        0 16px 42px rgba(23, 105, 168, 0.15);
-
-    color: #fff;
-}
-
-.results-card::after {
-    content: '';
-
-    position: absolute;
-
-    width: 240px;
-    height: 240px;
-
-    right: -100px;
-    bottom: -150px;
-
-    border-radius: 50%;
-
-    background: rgba(255, 255, 255, 0.09);
-}
-
-.results-icon {
-    position: relative;
-    z-index: 1;
-
-    width: 54px;
-    height: 54px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 15px;
-
-    background: rgba(255, 255, 255, 0.11);
-
-    color: #fff;
-}
-
 .results-content {
-    position: relative;
-    z-index: 1;
-
     flex: 1;
 }
 
-.results-content .race-section-kicker {
-    margin-bottom: 4px;
-
-    color: rgba(255, 255, 255, 0.65);
-}
-
-.results-content h2 {
-    margin: 0;
-
-    color: #fff;
-
-    font-size: 24px;
-    font-weight: 800;
-}
-
 .results-content p {
-    margin: 5px 0 0;
-
-    color: rgba(255, 255, 255, 0.74);
-
-    font-size: 13px;
+    margin: 8px 0 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 16px;
 }
 
 .results-button {
     position: relative;
     z-index: 1;
-
     display: inline-flex;
     align-items: center;
-
-    gap: 7px;
-
-    padding: 12px 18px;
-
-    border-radius: 11px;
-
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: 14px;
     background: #fff;
-
+    box-shadow: 0 10px 24px rgba(7, 35, 65, 0.2);
     color: #1769a8;
-
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 800;
-
     text-decoration: none;
-
     white-space: nowrap;
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: transform 0.2s ease;
 }
 
 .results-button:hover {
     transform: translateY(-2px);
-
-    box-shadow:
-        0 10px 22px rgba(0, 0, 0, 0.14);
 }
-
 
 /* =========================================================
    EXTRA
@@ -3418,43 +3246,9 @@ onBeforeUnmount(() => {
 
 .race-extra-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 20px;
 }
-
-.race-extra-card {
-    padding: 24px;
-
-    border: 1px solid #e1eaf1;
-    border-radius: 18px;
-
-    background: #fff;
-
-    box-shadow:
-        0 10px 30px rgba(23, 43, 77, 0.04);
-}
-
-.race-extra-card h3 {
-    margin: 0 0 11px;
-
-    color: #172b4d;
-
-    font-size: 18px;
-    font-weight: 800;
-}
-
-.race-extra-card div {
-    color: #64748b;
-
-    font-size: 14px;
-    line-height: 1.7;
-
-    white-space: pre-line;
-}
-
 
 /* =========================================================
    CTA
@@ -3462,157 +3256,111 @@ onBeforeUnmount(() => {
 
 .race-cta {
     position: relative;
-
     overflow: hidden;
+    padding: 80px 0;
+    background: linear-gradient(135deg, #239ad7 0%, #7752b3 50%, #d757a1 100%);
+}
 
-    padding: 62px 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            #12558c 0%,
-            #1769a8 30%,
-            #249edb 54%,
-            #d94c9a 78%,
-            #f48bb0 100%
-        );
+.race-cta::before,
+.race-cta::after {
+    position: absolute;
+    content: '';
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
 }
 
 .race-cta::before {
-    content: '';
-
-    position: absolute;
-
-    width: 360px;
-    height: 360px;
-
-    right: -120px;
     top: -220px;
-
-    border-radius: 50%;
-
-    background: rgba(255, 255, 255, 0.09);
+    right: -120px;
+    width: 420px;
+    height: 420px;
 }
 
 .race-cta::after {
-    content: '';
-
-    position: absolute;
-
-    width: 250px;
-    height: 250px;
-
-    left: -150px;
     bottom: -180px;
-
-    border-radius: 50%;
-
-    background: rgba(255, 255, 255, 0.07);
+    left: -150px;
+    width: 340px;
+    height: 340px;
 }
 
 .race-cta-content {
     position: relative;
     z-index: 1;
-
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-
-    gap: 25px;
+    gap: 28px;
+    text-align: center;
 }
 
 .race-cta-content > div > span {
-    color: rgba(255, 255, 255, 0.68);
-
-    font-size: 11px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.8px;
-
+    letter-spacing: 1.2px;
     text-transform: uppercase;
 }
 
 .race-cta-content h2 {
-    margin: 5px 0 7px;
-
+    margin: 8px 0 10px;
     color: #fff;
-
-    font-size: clamp(30px, 3.5vw, 45px);
-    line-height: 1;
-
-    letter-spacing: -1.7px;
-
+    font-size: clamp(42px, 5vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
     font-weight: 800;
 }
 
 .race-cta-content p {
     margin: 0;
-
-    color: rgba(255, 255, 255, 0.8);
-
-    font-size: 14px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 17px;
 }
 
-.race-cta-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    padding: 13px 21px;
-
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 12px;
-
-    background: #fff;
-
-    box-shadow:
-        0 11px 25px rgba(23, 43, 77, 0.13);
-
-    color: #1769a8;
-
-    font-size: 14px;
-    font-weight: 800;
-
-    text-decoration: none;
-
-    white-space: nowrap;
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        color 0.2s ease;
-}
-
-.race-cta-button:hover {
-    transform: translateY(-2px);
-
-    box-shadow:
-        0 15px 30px rgba(23, 43, 77, 0.18);
-
-    color: #d94c9a;
-}
-
+.race-cta-button,
 .race-cta-status {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    padding: 12px 17px;
-
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 11px;
-
-    background: rgba(255, 255, 255, 0.1);
-
-    backdrop-filter: blur(8px);
-
-    color: #fff !important;
-
-    font-size: 13px;
+    gap: 9px;
+    min-height: 56px;
+    padding: 0 30px;
+    border-radius: 999px;
+    font-size: 17px;
     font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
 }
 
+.race-cta-button {
+    background: #fff;
+    box-shadow: 0 14px 30px rgba(7, 35, 65, 0.22);
+    color: #1769a8;
+    transition: transform 0.2s ease;
+}
+
+.race-cta-button:hover {
+    transform: translateY(-2px);
+}
+
+.race-cta-status {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .race-summary-card,
+    .race-summary-card::before,
+    .race-summary-card > svg,
+    .race-location-card,
+    .race-location-card::before,
+    .distance-card,
+    .distance-card::before {
+        transition: none;
+    }
+}
 
 /* =========================================================
    RESPONSIVE
@@ -3620,11 +3368,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 1100px) {
     .race-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .distance-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .race-gallery-grid {
@@ -3633,6 +3377,27 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 850px) {
+    .registration-card,
+    .results-card {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 36px 24px;
+    }
+
+    .registration-content {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .registration-dates {
+        width: 100%;
+    }
+
+    .registration-dates div {
+        flex: 1 1 180px;
+    }
+
     .race-hero {
         min-height: 480px;
     }
@@ -3645,26 +3410,10 @@ onBeforeUnmount(() => {
         grid-template-columns: 1fr;
     }
 
-    .race-extra-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .results-card {
-        align-items: flex-start;
-
-        flex-direction: column;
-    }
-
     .results-button {
         width: 100%;
 
         justify-content: center;
-    }
-
-    .race-cta-content {
-        align-items: flex-start;
-
-        flex-direction: column;
     }
 
     .race-lightbox-arrow-left {
@@ -3677,6 +3426,48 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 620px) {
+    .race-section,
+    .race-cta {
+        padding: 56px 0;
+    }
+
+    .race-summary-grid {
+        gap: 12px;
+    }
+
+    .race-summary-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px 16px 18px;
+        border-radius: 18px;
+    }
+
+    .race-summary-card > svg {
+        width: 54px;
+        height: 54px;
+        padding: 14px;
+    }
+
+    .race-summary-card strong {
+        font-size: 16px;
+    }
+
+    .race-description-card,
+    .race-location-card,
+    .race-extra-card,
+    .distance-card {
+        padding: 28px 20px;
+    }
+
+    .distance-card {
+        flex-basis: 100%;
+    }
+
+    .race-gallery-item {
+        height: 170px;
+        border-radius: 16px;
+    }
+
     .race-container {
         width: min(100% - 28px, 1180px);
     }
@@ -3698,101 +3489,14 @@ onBeforeUnmount(() => {
         margin-top: -28px;
     }
 
-    .race-summary-grid {
-        grid-template-columns: 1fr;
-
-        gap: 8px;
-    }
-
-    .race-summary-card {
-        min-height: 80px;
-
-        padding: 15px;
-    }
-
-    .race-section {
-        padding: 48px 0;
-    }
-
     .race-section-heading {
         margin-bottom: 24px;
-    }
-
-    .race-section-heading h2 {
-        font-size: 32px;
-        letter-spacing: -1.1px;
-    }
-
-    .race-section-heading p {
-        font-size: 14px;
-    }
-
-    .race-description-card,
-    .race-location-card {
-        padding: 21px;
-
-        border-radius: 16px;
-    }
-
-    .distance-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .distance-card {
-        padding: 20px;
-    }
-
-    .distance-card h3 {
-        font-size: 22px;
     }
 
     .race-gallery-grid {
         grid-template-columns: 1fr 1fr;
 
         gap: 7px;
-    }
-
-    .race-gallery-item {
-        height: 155px;
-
-        border-radius: 11px;
-    }
-
-    .registration-card {
-        align-items: flex-start;
-
-        flex-direction: column;
-
-        padding: 23px;
-    }
-
-    .registration-dates {
-        flex-direction: column;
-
-        gap: 14px;
-    }
-
-    .results-card {
-        padding: 23px;
-
-        border-radius: 17px;
-    }
-
-    .results-content h2 {
-        font-size: 22px;
-    }
-
-    .race-extra-card {
-        padding: 21px;
-    }
-
-    .race-cta {
-        padding: 48px 0;
-    }
-
-    .race-cta-content h2 {
-        font-size: 34px;
-        letter-spacing: -1.2px;
     }
 
     .race-cta-button {

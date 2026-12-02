@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Route;
 use App\Models\RouteMedia;
+use App\Support\GpxTrack;
+use App\Support\PublicUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -135,23 +139,17 @@ class RouteController extends Controller
                 'min:0',
             ],
         ], [
-            'title.required' =>
-                'El título de la ruta es obligatorio.',
+            'title.required' => 'El título de la ruta es obligatorio.',
 
-            'media.array' =>
-                'Los archivos enviados no son válidos.',
+            'media.array' => 'Los archivos enviados no son válidos.',
 
-            'media.max' =>
-                'Puedes subir un máximo de 50 archivos por carga.',
+            'media.max' => 'Puedes subir un máximo de 50 archivos por carga.',
 
-            'media.*.file.file' =>
-                'Todos los archivos enviados deben ser válidos.',
+            'media.*.file.file' => 'Todos los archivos enviados deben ser válidos.',
 
-            'media.*.file.mimes' =>
-                'Los archivos deben ser JPG, JPEG, PNG, WEBP, MP4, WEBM o MOV.',
+            'media.*.file.mimes' => 'Los archivos deben ser JPG, JPEG, PNG, WEBP, MP4, WEBM o MOV.',
 
-            'media.*.file.max' =>
-                'Cada archivo puede pesar como máximo 50 MB.',
+            'media.*.file.max' => 'Cada archivo puede pesar como máximo 50 MB.',
         ]);
 
         $detail = $this->validateDetail($request);
@@ -247,10 +245,8 @@ class RouteController extends Controller
                 'route_id' => $route->id,
                 'type' => $type,
                 'file' => $path,
-                'title' =>
-                    $mediaData['title'] ?? null,
-                'sort_order' =>
-                    $mediaData['sort_order']
+                'title' => $mediaData['title'] ?? null,
+                'sort_order' => $mediaData['sort_order']
                     ?? $index,
             ]);
         }
@@ -387,17 +383,13 @@ class RouteController extends Controller
                 'min:0',
             ],
         ], [
-            'title.required' =>
-                'El título de la ruta es obligatorio.',
+            'title.required' => 'El título de la ruta es obligatorio.',
 
-            'media.*.file.file' =>
-                'Todos los archivos enviados deben ser válidos.',
+            'media.*.file.file' => 'Todos los archivos enviados deben ser válidos.',
 
-            'media.*.file.mimes' =>
-                'Los archivos deben ser JPG, JPEG, PNG, WEBP, MP4, WEBM o MOV.',
+            'media.*.file.mimes' => 'Los archivos deben ser JPG, JPEG, PNG, WEBP, MP4, WEBM o MOV.',
 
-            'media.*.file.max' =>
-                'Cada archivo puede pesar como máximo 50 MB.',
+            'media.*.file.max' => 'Cada archivo puede pesar como máximo 50 MB.',
         ]);
 
         $detail = $this->validateDetail($request);
@@ -408,17 +400,13 @@ class RouteController extends Controller
         $route->update($this->detailData($request, $detail, $route));
 
         $route->update([
-            'title' =>
-                $validated['title'],
+            'title' => $validated['title'],
 
-            'description' =>
-                $validated['description'] ?? null,
+            'description' => $validated['description'] ?? null,
 
-            'is_active' =>
-                $validated['is_active'] ?? true,
+            'is_active' => $validated['is_active'] ?? true,
 
-            'sort_order' =>
-                $validated['sort_order'] ?? 0,
+            'sort_order' => $validated['sort_order'] ?? 0,
         ]);
 
         /*
@@ -494,8 +482,7 @@ class RouteController extends Controller
                         $route->id
                     )
                     ->update([
-                        'sort_order' =>
-                            $item['sort_order'],
+                        'sort_order' => $item['sort_order'],
                     ]);
             }
         }
@@ -590,21 +577,16 @@ class RouteController extends Controller
                         : "routes/{$route->id}/videos/{$filename}";
 
                 RouteMedia::create([
-                    'route_id' =>
-                        $route->id,
+                    'route_id' => $route->id,
 
-                    'type' =>
-                        $type,
+                    'type' => $type,
 
-                    'file' =>
-                        $path,
+                    'file' => $path,
 
-                    'title' =>
-                        $mediaData['title']
+                    'title' => $mediaData['title']
                         ?? null,
 
-                    'sort_order' =>
-                        $mediaData['sort_order']
+                    'sort_order' => $mediaData['sort_order']
                         ?? $lastOrder,
                 ]);
             }
@@ -641,6 +623,7 @@ class RouteController extends Controller
         }
 
         $this->deleteMapImage($route);
+        $this->deleteGpx($route);
 
         $route->delete();
 
@@ -707,8 +690,7 @@ class RouteController extends Controller
                     $route->id
                 )
                 ->update([
-                    'sort_order' =>
-                        $item['sort_order'],
+                    'sort_order' => $item['sort_order'],
                 ]);
         }
 
@@ -739,8 +721,7 @@ class RouteController extends Controller
         ]);
 
         $media->update([
-            'title' =>
-                $validated['title'] ?? null,
+            'title' => $validated['title'] ?? null,
         ]);
 
         Inertia::flash('toast', [
@@ -810,6 +791,21 @@ class RouteController extends Controller
 
             'distances' => ['nullable', 'array', 'max:10'],
             'distances.*.label' => ['required', 'string', 'max:50'],
+            // Camino dibujado sobre el mapa, en %: "12.5,40 13.1,41.2".
+            'distances.*.path' => ['nullable', 'string', 'max:20000', 'regex:'.Route::PATH_PATTERN],
+            // GPX guardado que se conserva, y archivo nuevo.
+            'distances.*.gpx' => ['nullable', 'string', 'max:255'],
+            'distances.*.gpx_file' => [
+                'nullable',
+                'file',
+                'extensions:gpx',
+                'max:10240',
+                function (string $attribute, mixed $file, \Closure $fail): void {
+                    if ($file instanceof UploadedFile && ! $this->readGpx($file)) {
+                        $fail('El archivo no es un GPX con un recorrido válido.');
+                    }
+                },
+            ],
             'distances.*.points' => ['nullable', 'array', 'max:40'],
             'distances.*.points.*.km' => ['nullable', 'numeric', 'min:0', 'max:500'],
             'distances.*.points.*.type' => ['required', 'in:'.implode(',', Route::POINT_TYPES)],
@@ -826,6 +822,10 @@ class RouteController extends Controller
             'map_image.mimes' => 'El mapa debe ser JPG, PNG o WEBP.',
             'map_image.max' => 'La imagen del mapa puede pesar como máximo 10 MB.',
             'distances.*.label.required' => 'Cada distancia necesita un nombre (ej. 5 km).',
+            'distances.*.path.max' => 'El camino es demasiado largo. Bórralo y dibújalo con menos detalle.',
+            'distances.*.path.regex' => 'El camino dibujado no es válido. Bórralo y vuelve a dibujarlo.',
+            'distances.*.gpx_file.extensions' => 'El archivo debe tener extensión .gpx.',
+            'distances.*.gpx_file.max' => 'El GPX puede pesar como máximo 10 MB.',
             'distances.*.points.*.title.required' => 'Cada punto necesita un título.',
             'distances.*.points.*.type.in' => 'El tipo de punto no es válido.',
         ]);
@@ -851,7 +851,9 @@ class RouteController extends Controller
 
         $distances = collect($detail['distances'] ?? [])
             ->map(fn (array $distance) => [
+                ...$this->gpxData($distance, $route, (string) $request->input('title')),
                 'label' => trim($distance['label']),
+                'path' => $distance['path'] ?? null,
                 'points' => collect($distance['points'] ?? [])
                     ->map(fn (array $point) => [
                         'km' => isset($point['km']) && $point['km'] !== ''
@@ -877,15 +879,18 @@ class RouteController extends Controller
             'distances' => $distances ?: null,
         ];
 
+        $this->deleteGpx($route, array_column($distances, 'gpx'));
+
         if ($request->boolean('remove_map_image') || $request->hasFile('map_image')) {
             $this->deleteMapImage($route);
             $data['map_image'] = null;
         }
 
         if ($request->hasFile('map_image')) {
-            $data['map_image'] = $request
-                ->file('map_image')
-                ->store("routes/{$route->id}/map", 'public');
+            $data['map_image'] = PublicUpload::store(
+                $request->file('map_image'),
+                "routes/{$route->id}/map",
+            );
         }
 
         return $data;
@@ -908,6 +913,63 @@ class RouteController extends Controller
         }
 
         return ['x' => round((float) $x, 2), 'y' => round((float) $y, 2)];
+    }
+
+    private function readGpx(UploadedFile $file): ?GpxTrack
+    {
+        return GpxTrack::parse((string) file_get_contents($file->getPathname()));
+    }
+
+    /**
+     * GPX y ruta de Google Maps de una distancia. Salen del archivo nuevo;
+     * si no hay, se conserva el GPX que ya tenía (solo si pertenece a esta
+     * misma ruta).
+     *
+     * @param  array<string, mixed>  $distance
+     * @return array{gpx: string|null, gpx_km: float|null, directions_url: string|null}
+     */
+    private function gpxData(array $distance, Route $route, string $title): array
+    {
+        $file = $distance['gpx_file'] ?? null;
+        $track = $file instanceof UploadedFile ? $this->readGpx($file) : null;
+
+        if ($track) {
+            $path = "routes/{$route->id}/gpx/".Str::random(40).'.gpx';
+
+            Storage::disk('public')->put(
+                $path,
+                $track->toXml("{$title} - ".trim($distance['label'])),
+            );
+
+            return [
+                'gpx' => $path,
+                'gpx_km' => $track->km(),
+                'directions_url' => $track->directionsUrl(),
+            ];
+        }
+
+        $current = collect($route->distances ?? [])->first(
+            fn (array $item) => ! empty($item['gpx'])
+                && $item['gpx'] === ($distance['gpx'] ?? null),
+        );
+
+        return [
+            'gpx' => $current['gpx'] ?? null,
+            'gpx_km' => $current['gpx_km'] ?? null,
+            'directions_url' => $current['directions_url'] ?? null,
+        ];
+    }
+
+    /**
+     * Borra los GPX guardados de la ruta, salvo los indicados.
+     *
+     * @param  array<int, string|null>  $keep
+     */
+    private function deleteGpx(Route $route, array $keep = []): void
+    {
+        $stored = array_filter(array_column($route->distances ?? [], 'gpx'));
+
+        Storage::disk('public')->delete(array_values(array_diff($stored, array_filter($keep))));
     }
 
     private function deleteMapImage(Route $route): void

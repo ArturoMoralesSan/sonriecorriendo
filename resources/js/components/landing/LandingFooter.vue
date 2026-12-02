@@ -40,13 +40,14 @@ import {
                         aria-label="Instagram"
                         class="landing-social"
                     >
-                        <Instagram :size="17" />
+                        <Instagram :size="24" />
                     </a>
 
                 </div>
             </div>
 
-            <div class="landing-footer-bottom">
+            <!-- Sin animación: queda en el borde inferior, donde el reveal no se dispara -->
+            <div class="landing-footer-bottom" data-no-reveal>
                 <p>
                     © 2026 Sonríe Corriendo. Todos los derechos
                     reservados.

@@ -6,13 +6,17 @@ import {
 
 import {
     ArrowLeft,
+    Download,
     Edit,
+    ExternalLink,
     FileImage,
     ImagePlus,
+    MapPin,
     Play,
     Video,
 } from 'lucide-vue-next';
 
+import type { RouteDistance } from '@/lib/routeDetail';
 import admin from '@/routes/admin';
 
 interface RouteMedia {
@@ -31,6 +35,8 @@ interface RouteItem {
     description: string | null;
     is_active: boolean;
     sort_order: number;
+    maps_url?: string | null;
+    distances?: RouteDistance[] | null;
     media?: RouteMedia[];
 }
 
@@ -329,6 +335,71 @@ defineOptions({
             </div>
         </section>
 
+        <!-- ENLACES -->
+        <section
+            v-if="props.route.distances?.length"
+            class="admin-show-card"
+        >
+            <div class="admin-show-card-header">
+                <div class="admin-show-section-icon">
+                    <MapPin :size="17" :stroke-width="2" />
+                </div>
+
+                <div>
+                    <h2 class="admin-show-card-title">Enlaces del recorrido</h2>
+
+                    <p class="admin-show-card-description">
+                        Google Maps y GPX de cada distancia.
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-show-card-body route-links">
+                <div
+                    v-for="(distance, index) in props.route.distances"
+                    :key="index"
+                    class="route-links-row"
+                >
+                    <strong>
+                        {{ distance.label }}
+                        <small v-if="distance.gpx_km">
+                            {{ distance.gpx_km }} km reales
+                        </small>
+                    </strong>
+
+                    <div v-if="distance.gpx" class="route-links-actions">
+                        <a
+                            v-if="distance.directions_url"
+                            :href="distance.directions_url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="admin-btn admin-btn-secondary"
+                        >
+                            <MapPin :size="14" />
+                            Abrir ruta en Maps
+                            <ExternalLink :size="13" />
+                        </a>
+
+                        <a
+                            :href="getMediaUrl(distance.gpx)"
+                            :download="`${props.route.title} ${distance.label}.gpx`"
+                            class="admin-btn admin-btn-secondary"
+                        >
+                            <Download :size="14" />
+                            Descargar GPX
+                        </a>
+                    </div>
+
+                    <span v-else class="route-links-missing">
+                        Falta el GPX.
+                        <Link :href="admin.routes.edit(props.route.id).url">
+                            Agregarlo
+                        </Link>
+                    </span>
+                </div>
+            </div>
+        </section>
+
         <!-- GALERÍA MULTIMEDIA -->
         <section class="admin-show-card">
             <div class="admin-show-card-header">
@@ -488,6 +559,41 @@ defineOptions({
 </template>
 
 <style scoped>
+.route-links {
+    display: grid;
+    gap: 12px;
+}
+
+.route-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.route-links-row small {
+    margin-left: 6px;
+    color: #8999a4;
+    font-weight: 500;
+}
+
+.route-links-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.route-links-missing {
+    color: #8999a4;
+    font-size: 13px;
+}
+
+.route-links-missing a {
+    color: #1769a8;
+    font-weight: 600;
+}
+
 .admin-page {
     display: flex;
     flex-direction: column;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Historia de la página "Acerca": texto + collage de fotos con visor.
+ * Sección "Acerca" de Inicio: texto + collage de fotos con visor.
  */
 import { ChevronLeft, ChevronRight, Hash, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -15,7 +15,6 @@ const props = withDefaults(
         images?: { id: number; image: string }[];
         /** Nombre para el texto alternativo de las fotos. */
         altName: string;
-        kicker?: string;
         defaultTitle?: string;
         /** id del section (para enlaces con ancla). */
         sectionId?: string;
@@ -25,7 +24,6 @@ const props = withDefaults(
         text: null,
         hashtag: null,
         images: () => [],
-        kicker: 'Nuestra historia',
         defaultTitle: '¿Quiénes somos?',
         sectionId: 'historia',
     },
@@ -120,18 +118,20 @@ onBeforeUnmount(() => {
 <template>
     <section v-if="hasContent" :id="sectionId" class="about-story">
         <div class="about-story-container">
+            <h2 v-reveal class="about-story-title">{{ heading }}</h2>
+
             <div
                 class="about-story-grid"
                 :class="{
                     'is-text-only': !collage.length,
-                    'is-images-only': !paragraphs.length,
+                    'is-images-only': !paragraphs.length && !hashtag,
                 }"
             >
-                <div v-reveal class="about-story-text">
-                    <span class="about-story-kicker">{{ kicker }}</span>
-
-                    <h2>{{ heading }}</h2>
-
+                <div
+                    v-if="paragraphs.length || hashtag"
+                    v-reveal
+                    class="about-story-text"
+                >
                     <p v-for="(paragraph, index) in paragraphs" :key="index">
                         {{ paragraph }}
                     </p>
@@ -228,7 +228,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .about-story {
-    padding: 90px 0;
+    scroll-margin-top: var(--landing-header-height);
+    padding: 80px 0;
     background:
         radial-gradient(circle at 0% 0%, rgba(36, 158, 219, 0.08), transparent 40%),
         radial-gradient(circle at 100% 100%, rgba(217, 76, 154, 0.08), transparent 40%),
@@ -237,7 +238,7 @@ onBeforeUnmount(() => {
 }
 
 .about-story-container {
-    width: min(1180px, calc(100% - 40px));
+    width: min(1280px, calc(100% - 48px));
     margin: 0 auto;
 }
 
@@ -249,7 +250,8 @@ onBeforeUnmount(() => {
 }
 
 .about-story-grid.is-text-only {
-    grid-template-columns: minmax(0, 760px);
+    justify-content: center;
+    grid-template-columns: minmax(0, 860px);
 }
 
 .about-story-grid.is-images-only {
@@ -257,22 +259,28 @@ onBeforeUnmount(() => {
 }
 
 /* Texto */
-.about-story-kicker {
-    display: inline-block;
-    margin-bottom: 12px;
-    color: #d94c9a;
-    font-size: 12px;
+.about-story-title {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 36px;
+    padding-bottom: 0.1em;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: clamp(42px, 5vw, 60px);
     font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-wrap: balance;
 }
 
-.about-story-text h2 {
-    margin: 0 0 22px;
-    font-size: clamp(32px, 4.2vw, 50px);
-    font-weight: 800;
-    letter-spacing: -1.8px;
-    line-height: 1.02;
+/* Las palabras muy largas se parten: no invaden las fotos ni se cortan */
+.about-story-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .about-story-text p {

@@ -33,7 +33,7 @@ const benefits = [
         description:
             'Medallas, kits y una comunidad que te impulsa.',
         icon: Sparkles,
-        className: 'benefit-green',
+        className: 'benefit-red',
     },
 ];
 </script>
@@ -49,15 +49,20 @@ const benefits = [
                     v-for="benefit in benefits"
                     :key="benefit.title"
                     class="landing-benefit"
+                    :class="benefit.className"
                 >
-                    <div
-                        class="landing-benefit-icon"
-                        :class="benefit.className"
-                    >
+                    <component
+                        :is="benefit.icon"
+                        class="landing-benefit-mark"
+                        :stroke-width="1.4"
+                        aria-hidden="true"
+                    />
+
+                    <div class="landing-benefit-icon">
                         <component
                             :is="benefit.icon"
-                            :size="29"
-                            :stroke-width="1.8"
+                            :size="34"
+                            :stroke-width="1.9"
                         />
                     </div>
 

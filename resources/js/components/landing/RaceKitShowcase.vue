@@ -5,8 +5,7 @@
  * Las inclusiones vienen por distancia; aquí se juntan: lo que está en
  * todas las distancias sale una vez y lo que no, con "Solo 10K".
  */
-import { Link } from '@inertiajs/vue3';
-import { ArrowRight, Check } from 'lucide-vue-next';
+import { Check } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { kitIcon } from '@/lib/kitIcons';
@@ -19,17 +18,12 @@ interface ShowcaseItem {
     image?: string | null;
 }
 
-const props = withDefaults(
-    defineProps<{
-        inclusions: (ShowcaseItem & { distance: string })[];
-        recovery: ShowcaseItem[];
-        /** Nombres de todas las distancias de la carrera. */
-        distances: string[];
-        /** En la página principal: carrera a la que pertenece. */
-        race?: { name: string; slug: string; status?: string } | null;
-    }>(),
-    { race: null },
-);
+const props = defineProps<{
+    inclusions: (ShowcaseItem & { distance: string })[];
+    recovery: ShowcaseItem[];
+    /** Nombres de todas las distancias de la carrera. */
+    distances: string[];
+}>();
 
 const normalize = (value: string) =>
     value
@@ -74,10 +68,6 @@ const imageUrl = (path: string) =>
     /^(https?:)?\/\//.test(path) || path.startsWith('/') ? path : `/storage/${path}`;
 
 const hasContent = computed(() => grouped.value.length > 0 || props.recovery.length > 0);
-
-const ctaLabel = computed(() =>
-    props.race?.status === 'registration_open' ? 'Inscríbete' : 'Conoce más',
-);
 </script>
 
 <template>
@@ -86,7 +76,6 @@ const ctaLabel = computed(() =>
             <!-- QUÉ INCLUYE -->
             <template v-if="grouped.length">
                 <div v-reveal class="kit-heading">
-                    <span v-if="race" class="kit-kicker">{{ race.name }}</span>
                     <h2>Qué incluye tu inscripción</h2>
                 </div>
 
@@ -103,8 +92,15 @@ const ctaLabel = computed(() =>
                         </div>
 
                         <span v-else class="kit-card-icon">
-                            <component :is="kitIcon(item.icon) ?? Check" :size="26" />
+                            <component :is="kitIcon(item.icon) ?? Check" :size="36" />
                         </span>
+
+                        <component
+                            :is="kitIcon(item.icon) ?? Check"
+                            v-if="!item.image"
+                            class="kit-card-mark"
+                            aria-hidden="true"
+                        />
 
                         <div class="kit-card-body">
                             <span v-if="item.badge" class="kit-badge">{{ item.badge }}</span>
@@ -140,7 +136,7 @@ const ctaLabel = computed(() =>
                             <component
                                 :is="kitIcon(item.icon) ?? Check"
                                 v-else
-                                :size="22"
+                                :size="32"
                             />
                         </span>
 
@@ -151,29 +147,35 @@ const ctaLabel = computed(() =>
                     </li>
                 </ul>
             </div>
-
-            <div v-if="race" class="kit-cta">
-                <Link :href="`/carreras/${race.slug}`" class="kit-cta-button">
-                    {{ ctaLabel }}
-                    <ArrowRight :size="18" />
-                </Link>
-            </div>
         </div>
     </section>
 </template>
 
 <style scoped>
 .kit-showcase {
+    position: relative;
+    overflow: hidden;
     padding: 90px 0;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(217, 76, 154, 0.07), transparent 40%),
-        radial-gradient(circle at 0% 100%, rgba(36, 158, 219, 0.08), transparent 40%),
-        #f8fafc;
+    background: linear-gradient(115deg, #f5fbff 0%, #ffffff 52%, #fff6fb 100%);
     color: #172b4d;
 }
 
+.kit-showcase::after {
+    position: absolute;
+    right: -220px;
+    bottom: -260px;
+    width: 900px;
+    height: 900px;
+    content: '';
+    background: url('/images/diseno-diagonal.svg') center / contain no-repeat;
+    opacity: 0.07;
+    pointer-events: none;
+}
+
 .kit-container {
-    width: min(1180px, calc(100% - 40px));
+    position: relative;
+    z-index: 1;
+    width: min(1280px, calc(100% - 48px));
     margin: 0 auto;
 }
 
@@ -195,50 +197,82 @@ const ctaLabel = computed(() =>
 .kit-heading h2,
 .kit-recovery-text h2 {
     margin: 0;
-    font-size: clamp(30px, 4vw, 44px);
+    font-size: clamp(38px, 4.6vw, 56px);
     font-weight: 800;
     letter-spacing: -1.5px;
     line-height: 1.05;
 }
 
-/* Tarjetas "Qué incluye" */
+.kit-heading h2 {
+    width: fit-content;
+    font-size: clamp(42px, 5vw, 60px);
+    margin: 0 auto;
+    padding-bottom: 0.12em;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* Tarjetas "Qué incluye": mismos colores que la card de eventos */
 .kit-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 20px;
 }
 
 .kit-card {
+    position: relative;
     display: flex;
+    flex: 1 1 260px;
     flex-direction: column;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 28px;
+    max-width: 410px;
+    min-height: 270px;
     overflow: hidden;
-    padding: 26px 24px;
-    border: 1px solid #e2ebf2;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 18px 40px rgba(18, 85, 140, 0.07);
+    padding: 28px 26px;
+    border-radius: 20px;
+    background: linear-gradient(#123d72 0%, #12558c 65%, #1769a8 100%);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    color: #fff;
+    isolation: isolate;
     transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+/* Degradado del hover, en una capa para poder animarlo */
+.kit-card::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background: linear-gradient(180deg, #249edb 0%, #1769a8 25%, #6753b7 57%, #d94c9a 100%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
 }
 
 .kit-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 50px rgba(18, 85, 140, 0.12);
+    transform: translateY(-8px);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.19);
 }
 
+.kit-card:hover::before {
+    opacity: 1;
+}
+
+/* Foto a sangre con el velo de la card de eventos */
 .kit-card.has-photo {
-    padding: 0 0 24px;
-}
-
-.kit-card.has-photo .kit-card-body {
-    padding: 0 24px;
+    justify-content: flex-end;
+    min-height: 340px;
 }
 
 .kit-card-photo {
-    aspect-ratio: 4 / 3;
-    background: #eef4f8;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
 }
 
 .kit-card-photo img {
@@ -246,87 +280,158 @@ const ctaLabel = computed(() =>
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.kit-card:hover .kit-card-photo img {
+    transform: scale(1.1);
+}
+
+.kit-card.has-photo::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background: linear-gradient(#123d7214 0%, #123d7240 30%, #123d72cc 62%, #1769a8 100%);
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.kit-card.has-photo::before {
+    background: linear-gradient(
+        180deg,
+        rgba(36, 158, 219, 0.1) 0%,
+        rgba(23, 105, 168, 0.2) 25%,
+        rgba(103, 83, 183, 0.7) 57%,
+        rgba(217, 76, 154, 0.94) 100%
+    );
+}
+
+.kit-card.has-photo:hover::after {
+    opacity: 0;
 }
 
 .kit-card-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 58px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #1769a8, #249edb);
-    box-shadow: 0 12px 24px rgba(23, 105, 168, 0.25);
-    color: #fff;
+    width: 76px;
+    height: 76px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 24px rgba(7, 35, 65, 0.2);
+    backdrop-filter: blur(8px);
+    transition: transform 0.35s ease;
 }
 
-.kit-card:nth-child(3n + 2) .kit-card-icon {
-    background: linear-gradient(135deg, #6753b7, #d94c9a);
-    box-shadow: 0 12px 24px rgba(217, 76, 154, 0.25);
+.kit-card:hover .kit-card-icon {
+    transform: rotate(-6deg) scale(1.08);
 }
 
-.kit-card:nth-child(3n + 3) .kit-card-icon {
-    background: linear-gradient(135deg, #d94c9a, #f48bb0);
-    box-shadow: 0 12px 24px rgba(244, 139, 176, 0.3);
+/* Ícono gigante de fondo */
+.kit-card-mark {
+    position: absolute;
+    right: -34px;
+    bottom: -34px;
+    z-index: -1;
+    width: 210px;
+    height: 210px;
+    opacity: 0.1;
+    stroke-width: 1.4;
 }
 
 .kit-badge {
     display: inline-block;
-    margin-bottom: 8px;
-    padding: 3px 10px;
+    margin-bottom: 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: #fdecf5;
-    color: #b83a80;
+    background: rgba(255, 255, 255, 0.93);
+    color: #1769a8;
     font-size: 11px;
     font-weight: 800;
 }
 
 .kit-card h3 {
     margin: 0;
-    font-size: 19px;
+    font-size: 25px;
     font-weight: 800;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.5px;
+    line-height: 1.12;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
 .kit-card p {
     margin: 8px 0 0;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.9);
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.5;
 }
 
-/* Kit de recuperación */
+/* Kit de recuperación: misma cintilla que Resultados / Próximamente */
 .kit-recovery {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
-    gap: 40px;
-    margin-top: 60px;
-    padding: 40px;
-    border-radius: 28px;
-    background: linear-gradient(115deg, #104b7d 0%, #1769a8 45%, #249edb 100%);
-    box-shadow: 0 24px 54px rgba(18, 85, 140, 0.22);
+    gap: 48px;
+    margin-top: 48px;
+    overflow: hidden;
+    padding: 56px;
+    border-radius: 24px;
+    background: linear-gradient(110deg, #249edb 0%, #1769a8 28%, #6753b7 62%, #d94c9a 100%);
+    box-shadow: 0 16px 35px rgba(23, 43, 77, 0.15);
     color: #fff;
+}
+
+.kit-recovery::before,
+.kit-recovery::after {
+    position: absolute;
+    content: '';
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+}
+
+.kit-recovery::before {
+    top: -150px;
+    right: 22%;
+    width: 360px;
+    height: 360px;
+}
+
+.kit-recovery::after {
+    right: -100px;
+    bottom: -180px;
+    width: 420px;
+    height: 420px;
 }
 
 .kit-recovery.is-first {
     margin-top: 0;
 }
 
+.kit-recovery-text,
+.kit-recovery-list {
+    position: relative;
+    z-index: 1;
+}
+
 .kit-recovery .kit-kicker {
-    color: #ffd1e8;
+    color: rgba(255, 255, 255, 0.82);
 }
 
 .kit-recovery-text p {
-    margin: 12px 0 0;
+    margin: 14px 0 0;
     font-size: 17px;
-    opacity: 0.9;
+    opacity: 0.92;
 }
 
 .kit-recovery-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -334,25 +439,38 @@ const ctaLabel = computed(() =>
 
 .kit-recovery-list li {
     display: flex;
+    flex: 1 1 150px;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.12);
+    gap: 14px;
+    max-width: 210px;
+    padding: 24px 16px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    text-align: center;
     backdrop-filter: blur(8px);
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease;
+}
+
+.kit-recovery-list li:hover {
+    transform: translateY(-6px);
+    background: rgba(255, 255, 255, 0.24);
 }
 
 .kit-recovery-visual {
     display: flex;
-    flex: 0 0 44px;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 78px;
+    height: 78px;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 22px;
     background: #fff;
+    box-shadow: 0 12px 26px rgba(7, 35, 65, 0.22);
     color: #1769a8;
 }
 
@@ -365,43 +483,18 @@ const ctaLabel = computed(() =>
 .kit-recovery-name {
     display: flex;
     flex-direction: column;
+    gap: 3px;
     min-width: 0;
 }
 
 .kit-recovery-name strong {
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 800;
 }
 
 .kit-recovery-name small {
-    font-size: 12px;
-    opacity: 0.85;
-}
-
-/* CTA (página principal) */
-.kit-cta {
-    display: flex;
-    justify-content: center;
-    margin-top: 36px;
-}
-
-.kit-cta-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 26px;
-    border-radius: 999px;
-    background: linear-gradient(110deg, #1769a8, #d94c9a);
-    box-shadow: 0 14px 30px rgba(23, 105, 168, 0.25);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 800;
-    text-decoration: none;
-    transition: transform 0.2s ease;
-}
-
-.kit-cta-button:hover {
-    transform: translateY(-2px);
+    font-size: 13px;
+    opacity: 0.9;
 }
 
 @media (max-width: 900px) {
@@ -411,8 +504,9 @@ const ctaLabel = computed(() =>
 
     .kit-recovery {
         grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-        padding: 28px 22px;
+        gap: 28px;
+        padding: 36px 24px;
+        text-align: center;
     }
 }
 
@@ -421,8 +515,25 @@ const ctaLabel = computed(() =>
         width: calc(100% - 32px);
     }
 
-    .kit-recovery-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .kit-card {
+        flex-basis: 100%;
+        max-width: none;
+        min-height: 220px;
+    }
+
+    .kit-recovery-list li {
+        flex-basis: 120px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kit-card,
+    .kit-card::before,
+    .kit-card::after,
+    .kit-card-icon,
+    .kit-card-photo img,
+    .kit-recovery-list li {
+        transition: none;
     }
 }
 </style>

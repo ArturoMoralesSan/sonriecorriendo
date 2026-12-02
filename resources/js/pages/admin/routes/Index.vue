@@ -251,12 +251,12 @@ const actions = [
                         />
 
                         <strong>
-                            {{ getMediaCount(row) }}
+                            {{ getMediaCount(row as RouteItem) }}
                         </strong>
 
                         <span>
                             {{
-                                getMediaCount(row) === 1
+                                getMediaCount(row as RouteItem) === 1
                                     ? 'archivo'
                                     : 'archivos'
                             }}

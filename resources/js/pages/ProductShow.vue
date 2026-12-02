@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     Check,
     Minus,
     Plus,
     ShoppingBag,
+    ShoppingCart,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import CartAddedDrawer from '@/components/landing/CartAddedDrawer.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 
@@ -31,6 +33,9 @@ const props = defineProps<{
 
 const quantity = ref(1);
 const addingToCart = ref(false);
+const showSummary = ref(false);
+
+const page = usePage<any>();
 
 const price = computed(() => {
     const value = Number(props.product.price);
@@ -105,16 +110,6 @@ const addToCart = () => {
 
     addingToCart.value = true;
 
-    const currentImageUrl = imageUrl(props.product.image);
-
-    window.dispatchEvent(
-        new CustomEvent('sonrie-cart-animation', {
-            detail: {
-                imageUrl: currentImageUrl,
-            },
-        }),
-    );
-
     router.post(
         '/carrito/agregar',
         {
@@ -123,6 +118,15 @@ const addToCart = () => {
         },
         {
             preserveScroll: true,
+
+            onSuccess: () => {
+                // Si se agotó, el servidor no lo agrega.
+                const items: { id: number }[] = page.props.cart?.items ?? [];
+
+                showSummary.value = items.some(
+                    (item) => item.id === props.product.id,
+                );
+            },
 
             onFinish: () => {
                 addingToCart.value = false;
@@ -141,10 +145,25 @@ const addToCart = () => {
                 `Compra ${product.name} en Sonríe Corriendo.`
             "
         />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
     </Head>
 
     <div class="product-page">
         <LandingHeader />
+
+        <CartAddedDrawer
+            v-model:open="showSummary"
+            :image="imageUrl(product.image)"
+            :product-id="product.id"
+            :resolve-image="imageUrl"
+            :format-price="formatPrice"
+        />
 
         <main>
             <section class="product-hero">
@@ -252,7 +271,7 @@ const addToCart = () => {
                                         :disabled="addingToCart"
                                         @click="addToCart"
                                     >
-                                        <ShoppingBag
+                                        <ShoppingCart
                                             :size="19"
                                         />
 
@@ -330,10 +349,6 @@ const addToCart = () => {
                 <div class="product-container">
                     <div class="details-card">
                         <div>
-                            <span class="details-kicker">
-                                SONRÍE CORRIENDO
-                            </span>
-
                             <h2>
                                 Lleva contigo la experiencia
                             </h2>
@@ -358,6 +373,7 @@ const addToCart = () => {
    ========================================================= */
 
 .product-page {
+    font-family: Inter, system-ui, sans-serif;
     --blue-deep: #12558c;
     --blue: #1769a8;
     --blue-light: #249edb;
@@ -380,7 +396,7 @@ const addToCart = () => {
 }
 
 .product-container {
-    width: min(1180px, calc(100% - 40px));
+    width: min(1280px, calc(100% - 48px));
     margin: 0 auto;
 }
 
@@ -390,9 +406,11 @@ const addToCart = () => {
    ========================================================= */
 
 .product-hero {
-    padding: 34px 0 65px;
+    padding: 64px 0 80px;
 
-    background: #f8fafc;
+    background: linear-gradient(115deg, #f5fbff 0%, #ffffff 52%, #fff6fb 100%);
+    position: relative;
+    overflow: hidden;
 }
 
 .product-back {
@@ -405,7 +423,7 @@ const addToCart = () => {
 
     color: var(--blue);
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 
     text-decoration: none;
@@ -428,11 +446,9 @@ const addToCart = () => {
 .product-layout {
     display: grid;
 
-    grid-template-columns:
-        minmax(0, 1.08fr)
-        minmax(400px, 0.92fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(400px, 0.95fr);
 
-    gap: 55px;
+    gap: 48px;
 
     align-items: center;
 }
@@ -460,13 +476,12 @@ const addToCart = () => {
 
     overflow: hidden;
 
-    border: 1px solid #dbe8f0;
-    border-radius: 22px;
+    border: 0;
+    border-radius: 24px;
 
-    background: #fff;
+    background: linear-gradient(135deg, #eaf6fc 0%, #ffffff 48%, #fdeff6 100%);
 
-    box-shadow:
-        0 20px 55px rgba(23, 43, 77, 0.09);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.14);
 }
 
 .product-image::before {
@@ -474,20 +489,15 @@ const addToCart = () => {
 
     position: absolute;
 
-    width: 300px;
-    height: 300px;
+    width: 460px;
+    height: 460px;
 
-    right: -130px;
-    top: -140px;
+    right: -170px;
+    top: -190px;
 
     border-radius: 50%;
 
-    background:
-        linear-gradient(
-            135deg,
-            rgba(36, 158, 219, 0.14),
-            rgba(217, 76, 154, 0.14)
-        );
+    background: linear-gradient(135deg, rgba(36, 158, 219, 0.2), rgba(217, 76, 154, 0.22));
 }
 
 .product-image img {
@@ -521,16 +531,16 @@ const addToCart = () => {
     display: inline-flex;
     align-items: center;
 
-    margin-bottom: 13px;
-    padding: 6px 10px;
+    margin-bottom: 16px;
+    padding: 9px 16px;
 
     border-radius: 999px;
 
-    background: #e9f5fb;
+    background: linear-gradient(110deg, #1769a8, #6753b7);
 
-    color: var(--blue);
+    color: #fff;
 
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 800;
 
     letter-spacing: 0.7px;
@@ -540,32 +550,40 @@ const addToCart = () => {
 .product-info h1 {
     margin: 0;
 
-    color: var(--text);
+    color: transparent;
 
-    font-size: clamp(36px, 4vw, 54px);
-    line-height: 1.03;
-    letter-spacing: -2px;
+    font-size: clamp(42px, 5vw, 60px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
 
     font-weight: 800;
+    padding-bottom: 0.1em;
+    overflow-wrap: anywhere;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
 }
 
 .product-price {
     margin-top: 18px;
 
-    color: var(--pink);
+    color: #123d72;
 
-    font-size: 31px;
+    font-size: 44px;
     line-height: 1;
 
     font-weight: 800;
+    letter-spacing: -1px;
 }
 
 .product-price span {
     margin-left: 4px;
 
-    color: var(--muted);
+    color: #5d7594;
 
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -579,16 +597,16 @@ const addToCart = () => {
     align-items: center;
 
     margin-top: 10px;
-    padding: 5px 10px;
+    padding: 8px 14px;
 
     border: 1px solid #dce5ef;
     border-radius: 999px;
 
     background: #fff;
 
-    color: var(--muted);
+    color: #1769a8;
 
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1;
 
     font-weight: 800;
@@ -605,10 +623,11 @@ const addToCart = () => {
 .product-description p {
     margin: 0;
 
-    color: var(--muted);
+    color: #4a617d;
 
-    font-size: 14px;
+    font-size: 17px;
     line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
 .product-status {
@@ -621,7 +640,7 @@ const addToCart = () => {
 
     color: #3f6d5d;
 
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -647,15 +666,21 @@ const addToCart = () => {
     margin-top: 27px;
     padding-top: 23px;
 
-    border-top: 1px solid var(--border);
+    border-top: 0;
+    position: relative;
+    overflow: hidden;
+    padding: 30px 26px 26px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
 }
 
 .quantity-label {
     margin-bottom: 9px;
 
-    color: var(--text);
+    color: #123d72;
 
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
 
     letter-spacing: 0.5px;
@@ -673,16 +698,16 @@ const addToCart = () => {
     display: flex;
     align-items: center;
 
-    height: 48px;
+    height: 54px;
 
     border: 1px solid #d6e2eb;
-    border-radius: 11px;
+    border-radius: 14px;
 
     background: #fff;
 }
 
 .quantity-control button {
-    width: 43px;
+    width: 48px;
     height: 100%;
 
     display: flex;
@@ -719,7 +744,7 @@ const addToCart = () => {
 
     color: var(--text);
 
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 800;
 }
 
@@ -731,7 +756,7 @@ const addToCart = () => {
 .add-cart-button {
     flex: 1;
 
-    min-height: 48px;
+    min-height: 54px;
 
     display: flex;
     align-items: center;
@@ -742,20 +767,13 @@ const addToCart = () => {
     padding: 0 20px;
 
     border: 0;
-    border-radius: 11px;
+    border-radius: 14px;
 
-    background:
-        linear-gradient(
-            90deg,
-            var(--blue-deep),
-            var(--blue),
-            var(--blue-light),
-            var(--pink)
-        );
+    background: linear-gradient(110deg, #249edb 0%, #1769a8 28%, #6753b7 62%, #d94c9a 100%);
 
     color: #fff;
 
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 800;
 
     cursor: pointer;
@@ -794,22 +812,17 @@ const addToCart = () => {
     align-items: center;
     justify-content: space-between;
 
-    margin-top: 12px;
-    padding: 11px 14px;
+    margin-top: 16px;
+    padding: 14px 18px;
 
-    border: 1px solid #dce8f1;
-    border-radius: 11px;
+    border: 0;
+    border-radius: 14px;
 
-    background:
-        linear-gradient(
-            90deg,
-            #f4faff,
-            #fff
-        );
+    background: linear-gradient(110deg, #eef8fe, #fdf2f8);
 
-    color: var(--muted);
+    color: #4a617d;
 
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -832,9 +845,9 @@ const addToCart = () => {
 }
 
 .purchase-total strong {
-    color: var(--text);
+    color: #1769a8;
 
-    font-size: 17px;
+    font-size: 22px;
     font-weight: 800;
 }
 
@@ -846,16 +859,16 @@ const addToCart = () => {
     gap: 8px;
 
     margin-top: 27px;
-    padding: 14px;
+    padding: 18px;
 
     border: 1px solid #f0d5da;
-    border-radius: 11px;
+    border-radius: 16px;
 
     background: #fff7f8;
 
     color: #c23c4c;
 
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 800;
 }
 
@@ -869,40 +882,45 @@ const addToCart = () => {
 
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    gap: 12px;
+    gap: 16px;
 
-    margin-top: 28px;
+    margin-top: 20px;
 }
 
 .feature {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
 
-    gap: 9px;
+    gap: 14px;
 
-    padding: 13px;
+    padding: 22px 18px 20px;
 
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 0;
+    border-radius: 18px;
 
-    background: rgba(255, 255, 255, 0.7);
+    background: #fff;
+    --tone: linear-gradient(135deg, #52a9df, #1769a8);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
 }
 
 .feature-icon {
     flex: 0 0 auto;
 
-    width: 28px;
-    height: 28px;
+    width: 48px;
+    height: 48px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 8px;
+    border-radius: 15px;
 
-    background: #e8f7f3;
+    background: var(--tone);
 
-    color: #159d83;
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(18, 61, 114, 0.2);
 }
 
 .feature div {
@@ -913,16 +931,16 @@ const addToCart = () => {
 }
 
 .feature strong {
-    color: var(--text);
+    color: #123d72;
 
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 800;
 }
 
 .feature div span {
-    color: var(--muted);
+    color: #5d7594;
 
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1.4;
 }
 
@@ -932,7 +950,8 @@ const addToCart = () => {
    ========================================================= */
 
 .product-details {
-    padding: 0 0 70px;
+    padding: 0 0 80px;
+    background: linear-gradient(115deg, #f5fbff 0%, #ffffff 52%, #fff6fb 100%);
 }
 
 .details-card {
@@ -942,42 +961,25 @@ const addToCart = () => {
 
     gap: 40px;
 
-    padding: 28px 32px;
+    padding: 48px 56px;
 
-    border-radius: 18px;
+    border-radius: 24px;
 
-    background:
-        linear-gradient(
-            90deg,
-            #12558c,
-            #1769a8 42%,
-            #249edb 68%,
-            #d94c9a
-        );
+    background: linear-gradient(110deg, #249edb 0%, #1769a8 28%, #6753b7 62%, #d94c9a 100%);
 
     color: #fff;
-}
-
-.details-kicker {
-    display: block;
-
-    margin-bottom: 5px;
-
-    color: rgba(255, 255, 255, 0.65);
-
-    font-size: 9px;
-    font-weight: 800;
-
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 35px rgba(23, 43, 77, 0.15);
 }
 
 .details-card h2 {
     margin: 0;
 
-    font-size: 25px;
+    font-size: clamp(30px, 3.4vw, 44px);
     line-height: 1.1;
-    letter-spacing: -0.6px;
+    letter-spacing: -1.2px;
+    font-weight: 800;
 }
 
 .details-card p {
@@ -985,12 +987,56 @@ const addToCart = () => {
 
     margin: 0;
 
-    color: rgba(255, 255, 255, 0.83);
+    color: rgba(255, 255, 255, 0.92);
 
-    font-size: 12px;
+    font-size: 17px;
     line-height: 1.6;
+    position: relative;
+    z-index: 1;
 }
 
+
+.feature:nth-child(2) {
+    --tone: linear-gradient(135deg, #8d276f, #d94c9a);
+}
+
+.feature::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--tone);
+}
+
+.product-purchase::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--landing-gradient-logo);
+}
+
+.details-card::after {
+    position: absolute;
+    right: -100px;
+    bottom: -180px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    content: '';
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.add-cart-button:focus-visible,
+.quantity-control button:focus-visible {
+    outline: 3px solid #249edb;
+    outline-offset: 2px;
+}
 
 /* =========================================================
    RESPONSIVE
@@ -1010,6 +1056,7 @@ const addToCart = () => {
     }
 
     .product-info {
+        width: 100%;
         max-width: 700px;
 
         margin: 0 auto;
@@ -1022,7 +1069,7 @@ const addToCart = () => {
     }
 
     .product-hero {
-        padding: 25px 0 45px;
+        padding: 28px 0 56px;
     }
 
     .product-back {
@@ -1042,12 +1089,12 @@ const addToCart = () => {
     }
 
     .product-info h1 {
-        font-size: 36px;
+        font-size: 40px;
         letter-spacing: -1.4px;
     }
 
     .product-price {
-        font-size: 28px;
+        font-size: 38px;
     }
 
     .product-year {
@@ -1059,7 +1106,9 @@ const addToCart = () => {
     }
 
     .quantity-control {
-        width: fit-content;
+        width: 100%;
+
+        justify-content: space-between;
     }
 
     .add-cart-button {
@@ -1076,11 +1125,11 @@ const addToCart = () => {
 
         gap: 14px;
 
-        padding: 25px 22px;
+        padding: 36px 24px;
     }
 
     .details-card h2 {
-        font-size: 22px;
+        font-size: 30px;
     }
 
     .product-details {

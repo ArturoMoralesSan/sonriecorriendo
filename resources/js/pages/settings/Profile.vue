@@ -19,6 +19,7 @@ import InputError from '@/components/InputError.vue';
 
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
+import type { User } from '@/types';
 
 defineOptions({
     layout: {
@@ -37,12 +38,8 @@ defineOptions({
 |--------------------------------------------------------------------------
 */
 
-interface User {
-    id: number;
-    name: string;
+interface ProfileUser extends User {
     username: string;
-    email: string;
-    email_verified_at: string | null;
     qr_token: string | null;
 }
 
@@ -63,7 +60,7 @@ interface Profile {
 const page = usePage();
 
 const user = computed(
-    () => page.props.auth.user as User,
+    () => page.props.auth.user as ProfileUser,
 );
 
 const profile = computed(
@@ -256,9 +253,6 @@ const handleAvatarChange = (
 
         <Form
             v-bind="ProfileController.update.form()"
-            :options="{
-                forceFormData: true,
-            }"
             enctype="multipart/form-data"
             class="admin-form-card"
             v-slot="{

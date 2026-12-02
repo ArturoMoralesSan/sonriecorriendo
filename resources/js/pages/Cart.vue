@@ -384,6 +384,13 @@ const hasItems = computed(() => props.items.length > 0);
             name="description"
             content="Revisa los productos que agregaste al carrito de Sonríe Corriendo."
         />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
     </Head>
 
     <div class="cart-page">
@@ -392,10 +399,6 @@ const hasItems = computed(() => props.items.length > 0);
         <main>
             <section class="cart-hero">
                 <div class="cart-container">
-                    <span class="cart-eyebrow">
-                        SONRÍE CORRIENDO
-                    </span>
-
                     <h1>Tu carrito</h1>
 
                     <p>
@@ -1010,6 +1013,7 @@ const hasItems = computed(() => props.items.length > 0);
 
 <style scoped>
 .cart-page {
+    font-family: Inter, system-ui, sans-serif;
     --blue-deep: #12558c;
     --blue: #1769a8;
     --blue-light: #249edb;
@@ -1029,22 +1033,16 @@ const hasItems = computed(() => props.items.length > 0);
 }
 
 .cart-container {
-    width: min(1180px, calc(100% - 40px));
+    width: min(1280px, calc(100% - 48px));
     margin: 0 auto;
 }
 
 .cart-hero {
     position: relative;
     overflow: hidden;
-    padding: 65px 0 70px;
-    background: linear-gradient(
-        90deg,
-        #12558cfa 0%,
-        #1769a8e8 30%,
-        #249edba3 54%,
-        #d94c9a7a 78%,
-        #f48bb052 100%
-    );
+    padding: 72px 0 110px;
+    background: linear-gradient(135deg, #239ad7 0%, #7752b3 50%, #d757a1 100%);
+    text-align: center;
 }
 
 .cart-hero::before {
@@ -1071,26 +1069,14 @@ const hasItems = computed(() => props.items.length > 0);
     pointer-events: none;
 }
 
-.cart-eyebrow {
-    position: relative;
-    z-index: 1;
-    display: inline-block;
-    margin-bottom: 8px;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
 .cart-hero h1 {
     position: relative;
     z-index: 1;
     margin: 0;
     color: #fff;
-    font-size: clamp(42px, 6vw, 68px);
+    font-size: clamp(44px, 6vw, 68px);
     line-height: 1;
-    letter-spacing: -2.8px;
+    letter-spacing: -2px;
     font-weight: 800;
 }
 
@@ -1098,20 +1084,23 @@ const hasItems = computed(() => props.items.length > 0);
     position: relative;
     z-index: 1;
     max-width: 620px;
-    margin: 14px 0 0;
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 16px;
+    margin: 14px auto 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 18px;
     line-height: 1.6;
 }
 
 .cart-content {
-    padding: 55px 0 75px;
+    padding: 0 0 80px;
+    position: relative;
+    z-index: 1;
+    margin-top: -56px;
 }
 
 .cart-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 350px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
     align-items: start;
 }
 
@@ -1123,13 +1112,17 @@ const hasItems = computed(() => props.items.length > 0);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 13px;
+    margin-bottom: 14px;
+    padding: 16px 22px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
 }
 
 .cart-items-header span {
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
+    color: #123d72;
+    font-size: 16px;
+    font-weight: 800;
 }
 
 .clear-cart-button {
@@ -1140,9 +1133,10 @@ const hasItems = computed(() => props.items.length > 0);
     border: 0;
     background: transparent;
     color: #c23c4c;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
+    min-height: 40px;
 }
 
 .clear-cart-button:hover,
@@ -1152,26 +1146,27 @@ const hasItems = computed(() => props.items.length > 0);
 
 .cart-item {
     display: grid;
-    grid-template-columns: 105px minmax(0, 1fr) auto;
-    gap: 18px;
+    grid-template-columns: 130px minmax(0, 1fr) auto;
+    gap: 22px;
     align-items: center;
-    margin-bottom: 12px;
-    padding: 15px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    margin-bottom: 14px;
+    padding: 20px;
+    border: 0;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 8px 25px rgba(23, 43, 77, 0.04);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .cart-item-image {
-    width: 105px;
-    height: 105px;
+    width: 130px;
+    height: 130px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-radius: 12px;
-    background: #f7fafc;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #eaf6fc, #fdf0f7);
 }
 
 .cart-item-image img {
@@ -1187,11 +1182,13 @@ const hasItems = computed(() => props.items.length > 0);
 
 .cart-item-name {
     display: block;
-    color: var(--text);
-    font-size: 16px;
+    color: #123d72;
+    font-size: 20px;
     font-weight: 800;
     line-height: 1.25;
     text-decoration: none;
+    letter-spacing: -0.4px;
+    overflow-wrap: anywhere;
 }
 
 .cart-item-name:hover {
@@ -1202,7 +1199,7 @@ const hasItems = computed(() => props.items.length > 0);
     display: block;
     margin-top: 5px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -1216,14 +1213,14 @@ const hasItems = computed(() => props.items.length > 0);
 .quantity-control {
     display: flex;
     align-items: center;
-    height: 36px;
+    height: 44px;
     border: 1px solid #d6e2eb;
-    border-radius: 9px;
+    border-radius: 14px;
     background: #fff;
 }
 
 .quantity-control button {
-    width: 34px;
+    width: 44px;
     height: 100%;
     display: flex;
     align-items: center;
@@ -1247,7 +1244,7 @@ const hasItems = computed(() => props.items.length > 0);
     min-width: 28px;
     text-align: center;
     color: var(--text);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
 }
 
@@ -1259,9 +1256,10 @@ const hasItems = computed(() => props.items.length > 0);
     border: 0;
     background: transparent;
     color: #c23c4c;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
+    min-height: 44px;
 }
 
 .cart-item-subtotal {
@@ -1273,14 +1271,14 @@ const hasItems = computed(() => props.items.length > 0);
     display: block;
     margin-bottom: 4px;
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
 }
 
 .cart-item-subtotal strong {
-    color: var(--text);
-    font-size: 16px;
+    color: #1769a8;
+    font-size: 22px;
     font-weight: 800;
 }
 
@@ -1288,43 +1286,47 @@ const hasItems = computed(() => props.items.length > 0);
 
 .customer-section {
     margin-top: 24px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
+    padding: 34px 30px;
+    border: 0;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 8px 25px rgba(23, 43, 77, 0.04);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    position: relative;
+    overflow: hidden;
 }
 
 .customer-heading {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
     margin-bottom: 20px;
 }
 
 .customer-icon {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 11px;
-    background: #eaf6fc;
-    color: var(--blue);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #52a9df, #1769a8);
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(18, 61, 114, 0.2);
 }
 
 .customer-heading h2 {
     margin: 0;
-    color: var(--text);
-    font-size: 19px;
+    color: #123d72;
+    font-size: 25px;
     font-weight: 800;
+    letter-spacing: -0.5px;
 }
 
 .customer-heading p {
     margin: 6px 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -1352,20 +1354,20 @@ const hasItems = computed(() => props.items.length > 0);
     display: block;
     margin-bottom: 4px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .customer-detail strong {
     display: block;
     overflow-wrap: anywhere;
     color: var(--text);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .guest-info {
     margin: 0 0 16px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -1384,22 +1386,22 @@ const hasItems = computed(() => props.items.length > 0);
 
 .customer-field > span {
     color: var(--text);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
 }
 
 .customer-field input {
     width: 100%;
     min-width: 0;
-    min-height: 43px;
-    padding: 11px 12px;
-    border: 1px solid #d6e2eb;
-    border-radius: 9px;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid #c5d5e4;
+    border-radius: 14px;
     outline: none;
     background: #fff;
     color: var(--text);
     font: inherit;
-    font-size: 12px;
+    font-size: 16px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -1414,26 +1416,28 @@ const hasItems = computed(() => props.items.length > 0);
 
 .customer-field small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
 .customer-note {
     margin: 14px 0 0;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
 /* ENTREGA */
 
 .delivery-section {
-    margin-top: 28px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
+    margin-top: 24px;
+    padding: 34px 30px;
+    border: 0;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 8px 25px rgba(23, 43, 77, 0.04);
+    box-shadow: 0 10px 25px rgba(18, 61, 114, 0.1);
+    position: relative;
+    overflow: hidden;
 }
 
 .delivery-heading {
@@ -1443,16 +1447,16 @@ const hasItems = computed(() => props.items.length > 0);
 .delivery-eyebrow {
     display: block;
     margin-bottom: 7px;
-    color: var(--blue-light);
-    font-size: 9px;
+    color: #1769a8;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 1px;
 }
 
 .delivery-heading h2 {
     margin: 0;
-    color: var(--text);
-    font-size: 23px;
+    color: #123d72;
+    font-size: 25px;
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.5px;
@@ -1461,7 +1465,7 @@ const hasItems = computed(() => props.items.length > 0);
 .delivery-heading > p {
     margin: 8px 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -1475,10 +1479,10 @@ const hasItems = computed(() => props.items.length > 0);
     min-width: 0;
     display: flex;
     align-items: flex-start;
-    gap: 11px;
-    padding: 15px 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    gap: 14px;
+    padding: 18px 16px;
+    border: 2px solid #e1ebf3;
+    border-radius: 18px;
     background: #fff;
     text-align: left;
     cursor: pointer;
@@ -1490,21 +1494,21 @@ const hasItems = computed(() => props.items.length > 0);
 }
 
 .delivery-option-active {
-    border-color: var(--blue-light);
-    background: #f2faff;
+    border-color: #249edb;
+    background: linear-gradient(120deg, #eef8fe, #fdf2f8);
 }
 
 .delivery-option-icon,
 .delivery-fields-icon {
     flex: 0 0 auto;
-    width: 38px;
-    height: 38px;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
-    background: #eaf6fc;
-    color: var(--blue);
+    border-radius: 15px;
+    background: linear-gradient(135deg, #6477b6, #652283);
+    color: #fff;
 }
 
 .delivery-option-text {
@@ -1514,8 +1518,8 @@ const hasItems = computed(() => props.items.length > 0);
 
 .delivery-option-text strong {
     display: block;
-    color: var(--text);
-    font-size: 11px;
+    color: #123d72;
+    font-size: 16px;
     font-weight: 800;
     line-height: 1.4;
 }
@@ -1524,7 +1528,7 @@ const hasItems = computed(() => props.items.length > 0);
     display: block;
     margin-top: 5px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -1567,15 +1571,15 @@ const hasItems = computed(() => props.items.length > 0);
 
 .delivery-fields-heading h3 {
     margin: 0;
-    color: var(--text);
-    font-size: 15px;
+    color: #123d72;
+    font-size: 19px;
     font-weight: 800;
 }
 
 .delivery-fields-heading p {
     margin: 5px 0 0;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -1598,7 +1602,7 @@ const hasItems = computed(() => props.items.length > 0);
 
 .delivery-field > span {
     color: var(--text);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
 }
 
@@ -1606,19 +1610,20 @@ const hasItems = computed(() => props.items.length > 0);
 .delivery-field textarea {
     width: 100%;
     min-width: 0;
-    padding: 11px 12px;
-    border: 1px solid #d6e2eb;
-    border-radius: 9px;
+    padding: 12px 16px;
+    border: 1px solid #c5d5e4;
+    border-radius: 14px;
     outline: none;
     background: #fff;
     color: var(--text);
     font: inherit;
-    font-size: 12px;
+    font-size: 16px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    min-height: 50px;
 }
 
 .delivery-field input {
-    min-height: 42px;
+    min-height: 50px;
 }
 
 .delivery-field textarea {
@@ -1639,7 +1644,7 @@ const hasItems = computed(() => props.items.length > 0);
 
 .delivery-field > small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -1654,9 +1659,9 @@ const hasItems = computed(() => props.items.length > 0);
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    padding: 15px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    padding: 18px;
+    border: 2px solid #e1ebf3;
+    border-radius: 18px;
     background: #fff;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
@@ -1687,8 +1692,8 @@ const hasItems = computed(() => props.items.length > 0);
 .branch-option-content > strong {
     display: block;
     margin-bottom: 7px;
-    color: var(--text);
-    font-size: 13px;
+    color: #123d72;
+    font-size: 17px;
     font-weight: 800;
 }
 
@@ -1697,7 +1702,7 @@ const hasItems = computed(() => props.items.length > 0);
     align-items: flex-start;
     gap: 6px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -1711,7 +1716,7 @@ const hasItems = computed(() => props.items.length > 0);
     display: block;
     margin-top: 5px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .branch-directions {
@@ -1723,7 +1728,7 @@ const hasItems = computed(() => props.items.length > 0);
     border-radius: 999px;
     background: #e8f4fb;
     color: #1769a8;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
 }
@@ -1738,7 +1743,7 @@ const hasItems = computed(() => props.items.length > 0);
     align-items: center;
     padding: 25px 18px;
     border: 1px dashed #cbd5e1;
-    border-radius: 12px;
+    border-radius: 18px;
     color: var(--muted);
     text-align: center;
 }
@@ -1750,25 +1755,26 @@ const hasItems = computed(() => props.items.length > 0);
 
 .no-branches > strong {
     color: var(--text);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .no-branches p {
     max-width: 350px;
     margin: 8px 0 15px;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
 .no-branches button {
-    padding: 9px 13px;
+    padding: 0 18px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--blue);
     color: #fff;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
+    min-height: 46px;
 }
 
 .no-branches button:hover {
@@ -1780,28 +1786,31 @@ const hasItems = computed(() => props.items.length > 0);
 .cart-summary {
     position: sticky;
     top: 20px;
-    padding: 23px;
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    background: #fff;
-    box-shadow: 0 12px 35px rgba(23, 43, 77, 0.06);
+    padding: 32px 28px;
+    border: 0;
+    border-radius: 20px;
+    background: linear-gradient(#123d72 0%, #12558c 65%, #1769a8 100%);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.19);
+    overflow: hidden;
+    color: #fff;
 }
 
 .summary-eyebrow {
     display: block;
     margin-bottom: 5px;
-    color: var(--blue-light);
-    font-size: 9px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 1px;
 }
 
 .cart-summary h2 {
     margin: 0 0 20px;
-    color: var(--text);
-    font-size: 24px;
+    color: #fff;
+    font-size: 34px;
     line-height: 1.1;
-    letter-spacing: -0.7px;
+    letter-spacing: -1px;
+    font-weight: 800;
 }
 
 .summary-row {
@@ -1809,33 +1818,35 @@ const hasItems = computed(() => props.items.length > 0);
     align-items: center;
     justify-content: space-between;
     margin-bottom: 11px;
-    color: var(--muted);
-    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
 }
 
 .summary-row strong {
-    color: var(--text);
+    color: #fff;
     font-weight: 800;
 }
 
 .summary-divider {
     height: 1px;
     margin: 17px 0;
-    background: var(--border);
+    background: rgba(255, 255, 255, 0.22);
 }
 
 .summary-total {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: var(--text);
-    font-size: 13px;
+    color: #fff;
+    font-size: 18px;
     font-weight: 800;
+    flex-wrap: wrap;
+    gap: 4px 12px;
 }
 
 .summary-total strong {
-    color: var(--pink);
-    font-size: 21px;
+    color: #fff;
+    font-size: 28px;
 }
 
 .summary-delivery {
@@ -1843,14 +1854,15 @@ const hasItems = computed(() => props.items.length > 0);
     align-items: flex-start;
     gap: 10px;
     margin-top: 19px;
-    padding: 12px;
-    border-radius: 10px;
-    background: #f6faff;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .summary-delivery-icon {
     flex: 0 0 auto;
-    color: var(--blue);
+    color: #fff;
 }
 
 .summary-delivery > div {
@@ -1859,39 +1871,34 @@ const hasItems = computed(() => props.items.length > 0);
 
 .summary-delivery strong {
     display: block;
-    color: var(--text);
-    font-size: 11px;
+    color: #fff;
+    font-size: 15px;
     font-weight: 800;
 }
 
 .summary-delivery small {
     display: block;
     margin-top: 4px;
-    color: var(--muted);
-    font-size: 10px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 14px;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
 .checkout-button {
     width: 100%;
-    min-height: 48px;
+    min-height: 56px;
     margin-top: 20px;
     border: 0;
-    border-radius: 11px;
-    background: linear-gradient(
-        90deg,
-        var(--blue-deep),
-        var(--blue),
-        var(--blue-light),
-        var(--pink)
-    );
-    color: #fff;
-    font-size: 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: #1769a8;
+    font-size: 17px;
     font-weight: 800;
     cursor: pointer;
     opacity: 1;
     transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 12px 26px rgba(7, 35, 65, 0.24);
 }
 
 .checkout-button:hover:not(:disabled) {
@@ -1900,13 +1907,13 @@ const hasItems = computed(() => props.items.length > 0);
 
 .checkout-button:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: 0.65;
 }
 
 .checkout-note {
     margin: 10px 0 0;
-    color: var(--muted);
-    font-size: 10px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
     line-height: 1.5;
     text-align: center;
 }
@@ -1917,71 +1924,104 @@ const hasItems = computed(() => props.items.length > 0);
     justify-content: center;
     gap: 6px;
     margin-top: 17px;
-    color: var(--blue);
-    font-size: 11px;
+    color: #fff;
+    font-size: 13px;
     font-weight: 800;
     text-decoration: none;
+    min-height: 40px;
 }
 
 .continue-shopping-link:hover {
-    color: var(--pink);
+    color: #ffd7e6;
 }
 
 /* CARRITO VACÍO */
 
 .empty-cart {
-    max-width: 600px;
+    max-width: 720px;
     margin: 0 auto;
-    padding: 55px 30px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    padding: 64px 30px;
+    border: 0;
+    border-radius: 24px;
     background: #fff;
     text-align: center;
-    box-shadow: 0 12px 35px rgba(23, 43, 77, 0.05);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.14);
+    position: relative;
+    overflow: hidden;
 }
 
 .empty-cart-icon {
-    width: 72px;
-    height: 72px;
+    width: 92px;
+    height: 92px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 18px;
-    border-radius: 18px;
-    background: #eaf6fc;
-    color: var(--blue);
+    border-radius: 28px;
+    background: linear-gradient(135deg, #8d276f, #d94c9a);
+    color: #fff;
+    box-shadow: 0 14px 28px rgba(141, 39, 111, 0.28);
 }
 
 .empty-cart h2 {
     margin: 0;
-    color: var(--text);
-    font-size: 26px;
+    color: transparent;
+    font-size: clamp(30px, 4vw, 42px);
     font-weight: 800;
+    letter-spacing: -1px;
+    padding-bottom: 0.1em;
+    background: var(--landing-gradient-logo);
+    background-clip: text;
+    -webkit-background-clip: text;
 }
 
 .empty-cart p {
     margin: 9px 0 22px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 17px;
 }
 
 .continue-shopping-button {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 11px 17px;
-    border-radius: 10px;
-    background: var(--blue);
+    padding: 0 26px;
+    border-radius: 999px;
+    background: linear-gradient(110deg, #1769a8, #d94c9a);
     color: #fff;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
     text-decoration: none;
     transition: background 0.2s ease, transform 0.2s ease;
+    min-height: 52px;
 }
 
 .continue-shopping-button:hover {
-    background: var(--pink);
+    background: linear-gradient(110deg, #1769a8, #d94c9a);
     transform: translateY(-2px);
+}
+
+.cart-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 42px rgba(18, 61, 114, 0.16);
+}
+
+.customer-section::before,
+.delivery-section::before,
+.empty-cart::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    content: '';
+    background: var(--landing-gradient-logo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cart-item {
+        transition: none;
+    }
 }
 
 /* RESPONSIVE */
@@ -2002,7 +2042,7 @@ const hasItems = computed(() => props.items.length > 0);
     }
 
     .cart-hero {
-        padding: 60px 0 65px;
+        padding: 52px 0 96px;
     }
 
     .cart-hero h1 {
@@ -2011,22 +2051,22 @@ const hasItems = computed(() => props.items.length > 0);
     }
 
     .cart-hero p {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .cart-content {
-        padding: 35px 0 50px;
+        padding: 0 0 56px;
     }
 
     .cart-item {
-        grid-template-columns: 80px minmax(0, 1fr);
+        grid-template-columns: 92px minmax(0, 1fr);
         gap: 13px;
         padding: 12px;
     }
 
     .cart-item-image {
-        width: 80px;
-        height: 80px;
+        width: 92px;
+        height: 92px;
     }
 
     .cart-item-subtotal {
@@ -2041,9 +2081,8 @@ const hasItems = computed(() => props.items.length > 0);
     }
 
     .cart-items-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 4px 12px;
     }
 
     .empty-cart {
@@ -2052,7 +2091,7 @@ const hasItems = computed(() => props.items.length > 0);
 
     .customer-section,
     .delivery-section {
-        padding: 17px;
+        padding: 28px 20px;
     }
 
     .customer-form-grid,
@@ -2069,7 +2108,7 @@ const hasItems = computed(() => props.items.length > 0);
     }
 
     .delivery-heading h2 {
-        font-size: 20px;
+        font-size: 22px;
     }
 }
 </style>

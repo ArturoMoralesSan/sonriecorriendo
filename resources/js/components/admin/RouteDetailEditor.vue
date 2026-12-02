@@ -7,19 +7,22 @@ import {
     ArrowDown,
     ArrowUp,
     Crosshair,
+    FileUp,
     ImagePlus,
     Map as MapIcon,
     MapPin,
+    Pencil,
     Plus,
     Route as RouteIcon,
     Trash2,
+    Undo2,
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import RouteMapCanvas from '@/components/landing/RouteMapCanvas.vue';
 import type { RouteDetailForm, RoutePointType } from '@/lib/routeDetail';
-import { isPlaced, POINT_TYPES, pointTypeLabel } from '@/lib/routeDetail';
+import { isPlaced, kmShort, POINT_TYPES, pointTypeLabel } from '@/lib/routeDetail';
 
 const detail = defineModel<RouteDetailForm>({ required: true });
 
@@ -102,6 +105,10 @@ const addDistance = () => {
 
     detail.value.distances.push({
         label: '',
+        path: '',
+        gpx: '',
+        gpx_km: null,
+        gpx_file: null,
         points: isFirst
             ? [
                   { km: 0, type: 'salida', title: 'Salida', description: '', x: null, y: null },
@@ -119,6 +126,11 @@ const duplicateDistance = (index: number) => {
 
     detail.value.distances.splice(index + 1, 0, {
         label: `${source.label} (copia)`,
+        path: source.path,
+        // El GPX es de cada distancia: no se copia.
+        gpx: '',
+        gpx_km: null,
+        gpx_file: null,
         points: source.points.map((point) => ({ ...point })),
     });
 
@@ -205,21 +217,123 @@ const clearPosition = (index: number) => {
     selectedPoint.value = index;
 };
 
+/*
+|--------------------------------------------------------------------------
+| Dibujar el camino
+|--------------------------------------------------------------------------
+*/
+
+const isDrawing = ref(false);
+
+/** Caminos anteriores de la distancia activa, para deshacer. */
+const pathHistory = ref<string[]>([]);
+
+watch(
+    () => detail.value.distances[activeDistance.value],
+    () => {
+        pathHistory.value = [];
+    },
+);
+
+const setDrawing = (value: boolean) => {
+    isDrawing.value = value;
+    selectedPoint.value = null;
+};
+
+const setPath = (path: string) => {
+    const distance = detail.value.distances[activeDistance.value];
+
+    pathHistory.value.push(distance.path);
+    distance.path = path;
+};
+
+const onStroke = (stroke: string) => {
+    const { path } = detail.value.distances[activeDistance.value];
+
+    setPath(path ? `${path} ${stroke}` : stroke);
+};
+
+const undoPath = () => {
+    const previous = pathHistory.value.pop();
+
+    if (previous !== undefined) {
+        detail.value.distances[activeDistance.value].path = previous;
+    }
+};
+
 const removeDistance = (index: number) => {
     detail.value.distances.splice(index, 1);
 };
 
+/** Archivo GPX de la distancia. */
+const onGpxSelected = (event: Event, distanceIndex: number) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (file) {
+        detail.value.distances[distanceIndex].gpx_file = file;
+    }
+
+    // Permite volver a elegir el mismo archivo.
+    input.value = '';
+};
+
+const removeGpx = (distanceIndex: number) => {
+    const distance = detail.value.distances[distanceIndex];
+
+    // Primero descarta el archivo nuevo; si no hay, el guardado.
+    if (distance.gpx_file) {
+        distance.gpx_file = null;
+    } else {
+        distance.gpx = '';
+        distance.gpx_km = null;
+    }
+};
+
+type FormPoint = RouteDetailForm['distances'][number]['points'][number];
+
+/** Título sugerido: "2K" para los kilómetros, el nombre del tipo en los demás. */
+const defaultTitle = (point: Pick<FormPoint, 'type' | 'km'>) =>
+    (point.type === 'kilometro' && kmShort(point.km)) || pointTypeLabel(point.type);
+
+/** El título sigue siendo el sugerido (no lo escribió la persona). */
+const hasDefaultTitle = (point: FormPoint) =>
+    !point.title.trim() || point.title === defaultTitle(point);
+
 const addPoint = (distanceIndex: number, type: RoutePointType = 'hidratacion') => {
-    detail.value.distances[distanceIndex].points.push({
-        km: '',
+    const points = detail.value.distances[distanceIndex].points;
+    let km: FormPoint['km'] = '';
+    let index = points.length;
+
+    if (type === 'kilometro') {
+        // Sigue la numeración y entra en su lugar: 1K, 2K… antes de la meta.
+        const next =
+            Math.max(
+                0,
+                ...points
+                    .filter((point) => point.type === 'kilometro')
+                    .map((point) => Math.floor(Number(point.km) || 0)),
+            ) + 1;
+        const after = points.findIndex(
+            (point) =>
+                point.type === 'meta' ||
+                (point.km !== '' && point.km !== null && Number(point.km) > next),
+        );
+
+        km = next;
+        index = after === -1 ? points.length : after;
+    }
+
+    points.splice(index, 0, {
+        km,
         type,
-        title: pointTypeLabel(type),
+        title: defaultTitle({ type, km }),
         description: '',
         x: null,
         y: null,
     });
 
-    selectedPoint.value = detail.value.distances[distanceIndex].points.length - 1;
+    selectedPoint.value = index;
 };
 
 const removePoint = (distanceIndex: number, pointIndex: number) => {
@@ -249,13 +363,17 @@ const sortByKm = (distanceIndex: number) => {
     });
 };
 
-/** Si el título sigue siendo el nombre del tipo anterior, lo actualiza. */
-const onTypeChange = (
-    point: RouteDetailForm['distances'][number]['points'][number],
-    previous: RoutePointType,
-) => {
-    if (!point.title.trim() || point.title === pointTypeLabel(previous)) {
-        point.title = pointTypeLabel(point.type);
+const toKm = (value: string): FormPoint['km'] =>
+    value === '' ? '' : Number(value);
+
+/** Cambia tipo o km; si el título era el sugerido, también se actualiza. */
+const updatePoint = (point: FormPoint, change: Partial<FormPoint>) => {
+    const suggested = hasDefaultTitle(point);
+
+    Object.assign(point, change);
+
+    if (suggested) {
+        point.title = defaultTitle(point);
     }
 };
 
@@ -615,13 +733,18 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
 
                                     <div>
                                         <input
-                                            v-model.number="point.km"
+                                            :value="point.km"
                                             type="number"
                                             min="0"
                                             step="0.1"
                                             class="form-input"
                                             placeholder="2.5"
                                             aria-label="Kilómetro"
+                                            @input="
+                                                updatePoint(point, {
+                                                    km: toKm(($event.target as HTMLInputElement).value),
+                                                })
+                                            "
                                         />
                                         <p
                                             v-if="errors[`distances.${dIndex}.points.${pIndex}.km`]"
@@ -636,11 +759,9 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
                                         class="form-input"
                                         aria-label="Tipo de punto"
                                         @change="
-                                            (event) => {
-                                                const previous = point.type;
-                                                point.type = (event.target as HTMLSelectElement).value as RoutePointType;
-                                                onTypeChange(point, previous);
-                                            }
+                                            updatePoint(point, {
+                                                type: ($event.target as HTMLSelectElement).value as RoutePointType,
+                                            })
                                         "
                                     >
                                         <option
@@ -724,22 +845,90 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
 
                             <!-- MAPA CON PUNTOS -->
                             <div v-if="mapPreview" class="map-placer">
+                                <div class="map-tools">
+                                    <button
+                                        type="button"
+                                        class="chip-btn"
+                                        :class="{ 'is-on': !isDrawing }"
+                                        :aria-pressed="!isDrawing"
+                                        @click="setDrawing(false)"
+                                    >
+                                        <MapPin :size="13" />
+                                        Ubicar puntos
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="chip-btn"
+                                        :class="{ 'is-on': isDrawing }"
+                                        :aria-pressed="isDrawing"
+                                        @click="setDrawing(true)"
+                                    >
+                                        <Pencil :size="13" />
+                                        Dibujar camino
+                                    </button>
+
+                                    <template v-if="isDrawing">
+                                        <button
+                                            type="button"
+                                            class="chip-btn"
+                                            :disabled="!pathHistory.length"
+                                            @click="undoPath"
+                                        >
+                                            <Undo2 :size="13" />
+                                            Deshacer
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="chip-btn"
+                                            :disabled="!distance.path"
+                                            @click="setPath('')"
+                                        >
+                                            <Trash2 :size="13" />
+                                            Borrar camino
+                                        </button>
+                                    </template>
+                                </div>
+
                                 <p class="map-placer-hint">
-                                    <Crosshair :size="15" />
-                                    {{ placementHint }}
+                                    <component
+                                        :is="isDrawing ? Pencil : Crosshair"
+                                        :size="15"
+                                    />
+                                    {{
+                                        isDrawing
+                                            ? 'Arrastra sobre el mapa para trazar el camino, o haz clic para agregarlo tramo por tramo. El temblor se corrige solo; puedes soltar y continuar.'
+                                            : placementHint
+                                    }}
+                                </p>
+
+                                <p
+                                    v-if="errors[`distances.${dIndex}.path`]"
+                                    class="form-error"
+                                >
+                                    {{ errors[`distances.${dIndex}.path`] }}
                                 </p>
 
                                 <RouteMapCanvas
                                     :image="mapPreview"
                                     :points="distance.points"
+                                    :path="distance.path"
+                                    :drawing="isDrawing"
                                     editable
                                     :active="selectedPoint"
                                     @place="onPlace"
                                     @move="onMove"
                                     @select="selectedPoint = $event"
+                                    @stroke="onStroke"
                                 />
 
-                                <p class="form-hint">
+                                <p v-if="isDrawing" class="form-hint">
+                                    Si no dibujas un camino, la página une los
+                                    puntos en orden. Recuerda guardar la ruta.
+                                </p>
+
+                                <p v-else class="form-hint">
                                     Arrastra los puntos para moverlos. Con un
                                     punto seleccionado también puedes usar las
                                     flechas del teclado (Shift = más rápido).
@@ -751,6 +940,69 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
                                 Sube una imagen del mapa (arriba) para poder
                                 ubicar estos puntos encima.
                             </p>
+
+                            <!-- GPX -->
+                            <div class="form-field">
+                                <span class="form-label">
+                                    Archivo GPX
+                                </span>
+
+                                <div class="map-tools">
+                                    <label class="chip-btn">
+                                        <FileUp :size="13" />
+                                        {{
+                                            distance.gpx || distance.gpx_file
+                                                ? 'Cambiar GPX'
+                                                : 'Subir GPX'
+                                        }}
+                                        <input
+                                            type="file"
+                                            class="gpx-input"
+                                            accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream"
+                                            @change="onGpxSelected($event, dIndex)"
+                                        />
+                                    </label>
+
+                                    <span
+                                        v-if="distance.gpx || distance.gpx_file"
+                                        class="gpx-status"
+                                    >
+                                        <template v-if="distance.gpx_file">
+                                            {{ distance.gpx_file.name }} (se sube al guardar)
+                                        </template>
+                                        <template v-else>
+                                            GPX guardado
+                                            <template v-if="distance.gpx_km">
+                                                · {{ distance.gpx_km }} km
+                                            </template>
+                                        </template>
+
+                                        <button
+                                            type="button"
+                                            class="icon-btn is-danger"
+                                            aria-label="Quitar GPX"
+                                            title="Quitar GPX"
+                                            @click="removeGpx(dIndex)"
+                                        >
+                                            <X :size="14" />
+                                        </button>
+                                    </span>
+                                </div>
+
+                                <p class="form-hint">
+                                    Expórtalo de Strava, Garmin u otra app. Se
+                                    publica solo el recorrido, sin horas ni
+                                    pulso de quien lo grabó. Al guardar también se
+                                    crea el enlace a Google Maps.
+                                </p>
+
+                                <p
+                                    v-if="errors[`distances.${dIndex}.gpx_file`]"
+                                    class="form-error"
+                                >
+                                    {{ errors[`distances.${dIndex}.gpx_file`] }}
+                                </p>
+                            </div>
                         </div>
                     </template>
                 </template>
@@ -1108,6 +1360,10 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
     --point-color: #1769a8;
 }
 
+.point-locate.is-kilometro {
+    --point-color: #d11f2f;
+}
+
 .point-locate.is-hidratacion {
     --point-color: #249edb;
 }
@@ -1209,6 +1465,7 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
 }
 
 .chip-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1226,6 +1483,45 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
 .chip-btn:hover {
     border-style: solid;
     background: #eef6fc;
+}
+
+.chip-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chip-btn.is-on {
+    border: 1px solid #1769a8;
+    background: #1769a8;
+    color: #fff;
+}
+
+.gpx-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.chip-btn:focus-within {
+    border-style: solid;
+}
+
+.gpx-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #5b6f7c;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.map-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .chip-btn-ghost {

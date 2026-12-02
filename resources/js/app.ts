@@ -27,7 +27,6 @@ const PUBLIC_PAGES = new Set([
     'Routes',
     'RouteShow',
     'Discounts',
-    'About',
 ]);
 
 createInertiaApp({

@@ -24,14 +24,19 @@ class AboutPageTest extends TestCase
         return $user;
     }
 
-    public function test_pagina_publica_funciona_vacia(): void
+    public function test_inicio_funciona_sin_contenido_de_acerca(): void
     {
-        $this->get('/acerca')
+        $this->get('/')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('About')
-                ->where('page.text', null)
-                ->has('page.images', 0));
+                ->component('Welcome')
+                ->where('about.text', null)
+                ->has('about.images', 0));
+    }
+
+    public function test_acerca_lleva_a_la_seccion_de_inicio(): void
+    {
+        $this->get('/acerca')->assertRedirect('/#nosotros');
     }
 
     public function test_editor_guarda_texto_y_fotos(): void
@@ -69,10 +74,10 @@ class AboutPageTest extends TestCase
 
         $this->assertSame([$second->id], $page->images()->pluck('id')->all());
 
-        $this->get('/acerca')
+        $this->get('/')
             ->assertInertia(fn ($inertia) => $inertia
-                ->where('page.text', 'Nacimos en Durango.')
-                ->has('page.images', 1));
+                ->where('about.text', 'Nacimos en Durango.')
+                ->has('about.images', 1));
     }
 
     public function test_sin_permiso_no_puede_editar(): void

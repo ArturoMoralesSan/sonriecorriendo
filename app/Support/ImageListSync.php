@@ -51,7 +51,7 @@ class ImageListSync
             }
 
             $image = $relation->create([
-                'image' => $file->store($directory, 'public'),
+                'image' => PublicUpload::store($file, $directory),
                 'sort_order' => $sortOrder,
                 ...$extra,
             ]);

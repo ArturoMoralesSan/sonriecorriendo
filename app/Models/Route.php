@@ -13,11 +13,15 @@ class Route extends Model
     /** Tipos de punto que se pueden marcar en el recorrido. */
     public const POINT_TYPES = [
         'salida',
+        'kilometro',
         'hidratacion',
         'retorno',
         'meta',
         'otro',
     ];
+
+    /** Camino dibujado: al menos dos pares "x,y" (0-100) separados por espacio. */
+    public const PATH_PATTERN = '/^(?:100|\d{1,2}(?:\.\d{1,2})?),(?:100|\d{1,2}(?:\.\d{1,2})?)(?: (?:100|\d{1,2}(?:\.\d{1,2})?),(?:100|\d{1,2}(?:\.\d{1,2})?))++$/D';
 
     protected $fillable = [
         'title',
@@ -37,6 +41,8 @@ class Route extends Model
      * distances: [
      *   {
      *     label: "10 km",
+     *     path: "12.5,40 13.1,41.2" (camino dibujado, opcional),
+     *     gpx: "routes/1/gpx/abc.gpx", gpx_km: 10.02, directions_url (opcionales),
      *     points: [
      *       { km: 2.5, type: "hidratacion", title: "Hidratación", description: "Cerca de Balcones" },
      *     ],

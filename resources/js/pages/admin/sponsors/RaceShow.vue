@@ -50,9 +50,9 @@ interface RaceSponsor {
     payments: Payment[];
 }
 
-interface PageProps {
+type PageProps = {
     errors: Record<string, string>;
-}
+};
 
 const page = usePage<PageProps>();
 

@@ -61,10 +61,6 @@ const formatPrice = (price: number | string): string => {
         <div class="landing-container">
             <div class="landing-section-header">
                 <div>
-                    <span class="landing-section-eyebrow">
-                        SONRÍE CORRIENDO
-                    </span>
-
                     <h2 class="landing-section-title">
                         Tienda
                     </h2>

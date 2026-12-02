@@ -30,10 +30,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (event: 'select-banner', event: Event): void;
-    (event: 'remove-banner'): void;
-    (event: 'change-banner'): void;
-    (event: 'kit-gallery-error', message: string): void;
+    (e: 'select-banner', event: Event): void;
+    (e: 'remove-banner'): void;
+    (e: 'change-banner'): void;
+    (e: 'kit-gallery-error', message: string): void;
 }>();
 </script>
 

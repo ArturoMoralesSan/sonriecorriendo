@@ -468,7 +468,7 @@ const applyTemplate = (): void => {
     }
 
     templateForm.post(
-        admin.races.checklist['apply-template']({
+        admin.races.checklist.applyTemplate({
             race: props.race.id,
         }).url,
         {

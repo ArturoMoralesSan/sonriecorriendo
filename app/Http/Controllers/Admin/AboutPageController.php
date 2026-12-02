@@ -12,7 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Edición de la página pública "Acerca" (/acerca).
+ * Edición de la sección "Acerca" de Inicio.
  */
 class AboutPageController extends Controller
 {

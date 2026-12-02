@@ -51,10 +51,6 @@ const getSponsorUrl = (website: string | null): string | undefined => {
         <div class="landing-container">
             <div class="landing-section-header">
                 <div>
-                    <span class="landing-section-eyebrow">
-                        SONRÍE CORRIENDO
-                    </span>
-
                     <h2 class="landing-section-title">
                         Nuestros patrocinadores
                     </h2>

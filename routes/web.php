@@ -108,6 +108,11 @@ Route::get('/rutas', [HomeController::class, 'routes'])
 
 Route::get('/rutas/{route}', [HomeController::class, 'route'])
     ->name('routes.show');
+
+Route::get('/rutas/{route}/gpx/{distance}', [HomeController::class, 'routeGpx'])
+    ->whereNumber('distance')
+    ->name('routes.gpx');
+
 /*
 |--------------------------------------------------------------------------
 | Carrito

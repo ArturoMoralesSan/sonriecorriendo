@@ -123,6 +123,23 @@ const mobileImageCss = mobileImage
 </template>
 
 <style scoped>
+/* Portada de Inicio más alta que los heros de las demás páginas */
+.landing-hero--home,
+.landing-hero--home .landing-hero-content {
+    min-height: clamp(560px, 78vh, 760px);
+}
+
+.landing-hero--home .landing-hero-content {
+    display: flex;
+}
+
+@media (max-width: 768px) {
+    .landing-hero--home,
+    .landing-hero--home .landing-hero-content {
+        min-height: clamp(560px, 72vh, 700px);
+    }
+}
+
 @media (max-width: 768px) {
     .landing-hero-image {
         background-image: v-bind(mobileImageCss) !important;

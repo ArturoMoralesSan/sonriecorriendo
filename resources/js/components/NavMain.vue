@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 const props = defineProps<{
@@ -58,9 +59,11 @@ const searchOpen = ref(false);
 */
 
 const isActiveUrl = (
-    href: string | null | undefined,
+    href: NavItem['href'],
 ): boolean => {
-    if (!href || href === '#') {
+    const url = toUrl(href);
+
+    if (!url || url === '#') {
         return false;
     }
 
@@ -68,7 +71,7 @@ const isActiveUrl = (
 
     try {
         const menuPath = new URL(
-            href,
+            url,
             window.location.origin,
         ).pathname;
 
@@ -77,7 +80,7 @@ const isActiveUrl = (
             currentPath.startsWith(`${menuPath}/`)
         );
     } catch {
-        return isCurrentUrl(href);
+        return isCurrentUrl(url);
     }
 };
 

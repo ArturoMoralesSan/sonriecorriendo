@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Race;
 use App\Models\Route;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,6 +48,7 @@ class RouteDetailTest extends TestCase
                     'label' => '5 km',
                     'points' => [
                         ['km' => '', 'type' => 'otro', 'title' => 'Foto oficial', 'description' => ''],
+                        ['km' => '1', 'type' => 'kilometro', 'title' => '1K', 'description' => ''],
                     ],
                 ],
             ],
@@ -141,6 +141,141 @@ class RouteDetailTest extends TestCase
             ]);
 
         $this->assertSame(0, Route::count());
+    }
+
+    public function test_guarda_el_camino_dibujado(): void
+    {
+        $path = implode(' ', array_fill(0, 1400, '12.34,100'));
+
+        $this->actingAs($this->adminUser())
+            ->post('/admin/routes', [
+                'title' => 'Ruta',
+                'distances' => [
+                    ['label' => '5 km', 'path' => $path],
+                    ['label' => '10 km', 'path' => ''],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $distances = Route::firstOrFail()->distances;
+
+        $this->assertSame($path, $distances[0]['path']);
+        $this->assertNull($distances[1]['path']);
+    }
+
+    public function test_rechaza_un_camino_invalido(): void
+    {
+        $user = $this->adminUser();
+
+        foreach (['10,20', '10,20 150,3', '10,20 M0,0', "10,20 30,40\n"] as $index => $path) {
+            $this->actingAs($user)
+                ->post('/admin/routes', [
+                    'title' => "Ruta {$index}",
+                    'distances' => [['label' => '5 km', 'path' => $path]],
+                ]);
+        }
+
+        // El salto de línea final se recorta antes de validar.
+        $this->assertSame(['Ruta 3'], Route::pluck('title')->all());
+    }
+
+    private function gpx(string $point = 'trkpt'): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('ruta.gpx', <<<XML
+            <?xml version="1.0"?>
+            <gpx version="1.1" creator="Reloj de alguien" xmlns="http://www.topografix.com/GPX/1/1">
+              <trk><trkseg>
+                <{$point} lat="24.02" lon="-104.67"><ele>1890.5</ele><time>2026-11-01T06:30:00Z</time>
+                  <extensions><hr>150</hr></extensions></{$point}>
+                <{$point} lat="24.03" lon="-104.67"/>
+              </trkseg></trk>
+            </gpx>
+            XML);
+    }
+
+    public function test_guarda_y_descarga_el_gpx_sin_datos_personales(): void
+    {
+        Storage::fake('public');
+        $user = $this->adminUser();
+
+        $this->actingAs($user)
+            ->post('/admin/routes', [
+                'title' => 'Ruta & río',
+                'is_active' => true,
+                'distances' => [['label' => '1 km'], ['label' => '5 km', 'gpx_file' => $this->gpx()]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $route = Route::firstOrFail();
+        $gpx = $route->distances[1]['gpx'];
+
+        $this->assertEqualsWithDelta(1.11, $route->distances[1]['gpx_km'], 0.01);
+
+        parse_str((string) parse_url($route->distances[1]['directions_url'], PHP_URL_QUERY), $query);
+
+        $this->assertSame('24.020000,-104.670000', $query['origin']);
+        $this->assertSame('24.030000,-104.670000', $query['destination']);
+        $this->assertCount(9, explode('|', $query['waypoints']));
+
+        $content = $this->get("/rutas/{$route->id}/gpx/1")
+            ->assertOk()
+            ->assertDownload('ruta-rio-5-km.gpx')
+            ->assertHeader('Content-Type', 'application/gpx+xml')
+            ->streamedContent();
+
+        $this->assertStringContainsString('lat="24.020000" lon="-104.670000"><ele>1890.5</ele>', $content);
+        $this->assertStringNotContainsString('time', $content);
+        $this->assertStringNotContainsString('150', $content);
+        $this->assertNotFalse(simplexml_load_string($content));
+
+        $this->get("/rutas/{$route->id}/gpx/0")->assertNotFound();
+        $this->get("/rutas/{$route->id}/gpx/9")->assertNotFound();
+
+        // Se conserva al guardar sin cambios…
+        $this->actingAs($user)->put("/admin/routes/{$route->id}", [
+            'title' => 'Ruta & río',
+            'is_active' => true,
+            'distances' => [['label' => '5 km', 'gpx' => $gpx]],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($gpx, $route->refresh()->distances[0]['gpx']);
+        Storage::disk('public')->assertExists($gpx);
+
+        // …y se borra al quitarlo.
+        $this->actingAs($user)->put("/admin/routes/{$route->id}", [
+            'title' => 'Ruta & río',
+            'distances' => [['label' => '5 km', 'gpx' => '']],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNull($route->refresh()->distances[0]['gpx']);
+        $this->assertNull($route->distances[0]['directions_url']);
+        Storage::disk('public')->assertMissing($gpx);
+    }
+
+    public function test_rechaza_gpx_invalido_y_archivos_ajenos(): void
+    {
+        Storage::fake('public');
+        $user = $this->adminUser();
+
+        foreach ([
+            UploadedFile::fake()->createWithContent('ruta.gpx', 'no es xml'),
+            UploadedFile::fake()->createWithContent('ruta.txt', 'texto'),
+            $this->gpx('otro'),
+            UploadedFile::fake()->createWithContent('ruta.gpx', '<!DOCTYPE gpx [<!ENTITY a "b">]><gpx><trk><trkseg><trkpt lat="1" lon="1"/><trkpt lat="2" lon="2"/></trkseg></trk></gpx>'),
+        ] as $file) {
+            $this->actingAs($user)
+                ->post('/admin/routes', ['title' => 'Ruta', 'distances' => [['label' => '5 km', 'gpx_file' => $file]]])
+                ->assertSessionHasErrors('distances.0.gpx_file');
+        }
+
+        $this->assertSame(0, Route::count());
+
+        $this->actingAs($user)->post('/admin/routes', [
+            'title' => 'Ruta',
+            'distances' => [['label' => '5 km', 'gpx' => 'races/privado.gpx']],
+        ]);
+
+        $this->assertNull(Route::firstOrFail()->distances[0]['gpx']);
     }
 
     public function test_pagina_publica_incluye_detalle(): void

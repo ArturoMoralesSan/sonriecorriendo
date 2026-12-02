@@ -5,6 +5,9 @@ import {
     MapPin,
 } from 'lucide-vue-next';
 
+import AddToCalendar from '@/components/landing/AddToCalendar.vue';
+import RaceCountdown from '@/components/landing/RaceCountdown.vue';
+
 interface RacePrice {
     id: number;
     name: string;
@@ -29,7 +32,13 @@ interface Race {
     name: string;
     slug: string;
     event_date: string;
+    start_time?: string | null;
+    end_time?: string | null;
+    results_url?: string | null;
     location: string | null;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
     banner: string | null;
     status?: string;
     registration_opens_at?: string | null;
@@ -77,8 +86,8 @@ const isPresale = (price: RacePrice): boolean =>
 
 /*
  * Solo se puede inscribir si el evento no ha pasado, no está cerrado
- * y ya llegó la fecha de inscripción (estatus abierto, fecha de
- * apertura alcanzada o una preventa vigente).
+ * y ya empezó la inscripción: si hay fecha de apertura manda la fecha;
+ * si no, el estatus abierto. Una preventa vigente también la habilita.
  */
 const canRegister = (event: Race): boolean => {
     if (isPast(event)) {
@@ -102,14 +111,11 @@ const canRegister = (event: Race): boolean => {
         return false;
     }
 
-    if (event.status === 'registration_open') {
-        return true;
-    }
+    const hasStarted = event.registration_opens_at
+        ? new Date(event.registration_opens_at).getTime() <= now
+        : event.status === 'registration_open';
 
-    if (
-        event.registration_opens_at &&
-        new Date(event.registration_opens_at).getTime() <= now
-    ) {
+    if (hasStarted) {
         return true;
     }
 
@@ -122,10 +128,14 @@ const canRegister = (event: Race): boolean => {
 
 const getStatusLabel = (event: Race): string => {
     if (isPast(event) || event.status === 'finished') {
-        return 'Evento realizado';
+        return 'Culminado';
     }
 
-    if (event.status === 'registration_closed') {
+    if (
+        event.status === 'registration_closed' ||
+        (event.registration_closes_at &&
+            new Date(event.registration_closes_at).getTime() < Date.now())
+    ) {
         return 'Inscripciones cerradas';
     }
 
@@ -238,10 +248,6 @@ const getImageUrl = (banner: string | null): string => {
         <div class="landing-container">
             <div class="landing-section-header">
                 <div>
-                    <span class="landing-section-eyebrow">
-                        SONRÍE CORRIENDO
-                    </span>
-
                     <h2 class="landing-section-title">
                         Eventos
                     </h2>
@@ -315,6 +321,27 @@ const getImageUrl = (banner: string | null): string => {
                             </div>
                         </div>
 
+                        <RaceCountdown
+                            :event-date="event.event_date"
+                            :start-time="event.start_time"
+                            :end-time="event.end_time"
+                            :status="event.status"
+                            :results-url="event.results_url"
+                        />
+
+                        <AddToCalendar
+                            :slug="event.slug"
+                            :name="event.name"
+                            :event-date="event.event_date"
+                            :start-time="event.start_time"
+                            :end-time="event.end_time"
+                            :location="event.location"
+                            :address="event.address"
+                            :city="event.city"
+                            :state="event.state"
+                            :status="event.status"
+                        />
+
                         <div class="landing-event-footer">
                             <div class="landing-event-price">
                                 <strong>
@@ -351,3 +378,45 @@ const getImageUrl = (banner: string | null): string => {
         </div>
     </section>
 </template>
+
+<style scoped>
+/* Cuenta regresiva y calendario adaptados a la card */
+.landing-event-body :deep(.race-countdown-wrap) {
+    margin: 16px 0 0;
+}
+
+.landing-event-body :deep(.race-countdown:not(.race-countdown-live, .race-countdown-over)) {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    gap: 10px;
+    padding: 12px;
+}
+
+.landing-event-body :deep(.race-countdown-grid) {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.landing-event-body :deep(.race-countdown-item strong) {
+    font-size: 24px;
+}
+
+.landing-event-body :deep(.add-calendar) {
+    margin: 12px 0 0;
+}
+
+.landing-event-body :deep(.add-calendar-trigger) {
+    justify-content: center;
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+/* El menú abre hacia arriba para no salirse de la sección */
+.landing-event-body :deep(.add-calendar-menu) {
+    top: auto;
+    bottom: calc(100% + 8px);
+}
+</style>

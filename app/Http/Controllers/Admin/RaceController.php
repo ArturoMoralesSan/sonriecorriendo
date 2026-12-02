@@ -9,6 +9,7 @@ use App\Models\Race;
 use App\Models\RaceKitImage;
 use App\Models\RaceInclusion;
 use App\Models\RaceRecoveryItem;
+use App\Support\PublicUpload;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
@@ -996,7 +997,7 @@ class RaceController extends Controller
 
         $this->deleteStoredFile($current);
 
-        return $hasFile ? $file->store($directory, 'public') : null;
+        return $hasFile ? PublicUpload::store($file, $directory) : null;
     }
 
     private function deleteStoredFile(?string $path): void

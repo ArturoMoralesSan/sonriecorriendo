@@ -78,13 +78,13 @@ defineOptions({
 
                 <p class="admin-page-subtitle">
                     La historia de Sonríe Corriendo que se muestra en
-                    /acerca.
+                    Inicio, después de Rutas.
                 </p>
             </div>
 
             <div class="admin-page-header-actions">
                 <a
-                    href="/acerca"
+                    href="/#nosotros"
                     target="_blank"
                     rel="noopener"
                     class="admin-btn admin-btn-secondary"
