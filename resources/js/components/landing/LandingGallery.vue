@@ -126,7 +126,7 @@ const galleries = getGalleryCards();
                     </span>
 
                     <h2 class="landing-section-title">
-                        GALERÍA
+                        Galería
                     </h2>
 
                     <p class="landing-section-subtitle">
