@@ -312,10 +312,16 @@ defineOptions({
                                 <option value="eventos">
                                     Eventos
                                 </option>
+
+                                <option value="avisos">
+                                    Avisos (Inicio)
+                                </option>
                             </select>
 
                             <p class="admin-form-help">
                                 Página donde se mostrará el banner.
+                                «Avisos» aparece como
+                                tarjeta en la sección de avisos del inicio.
                             </p>
 
                             <p
@@ -402,7 +408,7 @@ defineOptions({
                         <textarea
                             id="description"
                             v-model="form.description"
-                            rows="4"
+                            rows="8"
                             class="admin-form-input admin-form-textarea"
                             :class="{
                                 'has-error': form.errors.description,
@@ -415,6 +421,18 @@ defineOptions({
                             class="admin-form-error"
                         >
                             {{ form.errors.description }}
+                        </p>
+
+                        <p
+                            v-if="form.page === 'avisos'"
+                            class="admin-form-help"
+                        >
+                            Formato para avisos: deja una línea en blanco
+                            entre párrafos, empieza una línea con «- » para
+                            hacer una lista y encierra texto entre
+                            **asteriscos dobles** para ponerlo en negritas.
+                            El primer párrafo se resalta, úsalo para lo más
+                            importante.
                         </p>
                     </div>
                 </div>

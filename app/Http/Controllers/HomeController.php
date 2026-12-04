@@ -89,6 +89,22 @@ class HomeController extends Controller
             ->orderBy('id')
             ->get();
 
+        // Avisos: tarjetas con imagen y texto en el inicio.
+        $promos = Banner::query()
+            ->where('page', 'avisos')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get([
+                'id',
+                'title',
+                'description',
+                'image',
+                'mobile_image',
+                'button_text',
+                'button_url',
+            ]);
+
         $routes = Route::query()
             ->with([
                 'media' => function ($query) {
@@ -151,6 +167,7 @@ class HomeController extends Controller
             'gallery' => $gallery,
             'sponsors' => $sponsors,
             'banners' => $banners,
+            'promos' => $promos,
             'routes' => $routes,
             'winnerRace' => $winnerRace,
             'about' => AboutPage::current()

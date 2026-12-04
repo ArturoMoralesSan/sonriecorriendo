@@ -10,6 +10,7 @@ import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingGallery from '@/components/landing/LandingGallery.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 import LandingHero from '@/components/landing/LandingHero.vue';
+import LandingPromos from '@/components/landing/LandingPromos.vue';
 import LandingRoutes from '@/components/landing/LandingRoutes.vue';
 import LandingShop from '@/components/landing/LandingShop.vue';
 import LandingSponsors from '@/components/landing/LandingSponsors.vue';
@@ -24,6 +25,7 @@ defineProps<{
     gallery: Array<any>;
     sponsors: Array<any>;
     banners: Array<any>;
+    promos: Array<any>;
     routes: Array<any>;
     winnerRace: any | null;
     about: {
@@ -87,7 +89,10 @@ defineProps<{
                 :events="races"
                 :show-all-link="true"
             />
-            
+
+            <!-- Avisos administrables (Banners > Avisos) -->
+            <LandingPromos :promos="promos" />
+
             <!-- Promocional: lo destacado de la carrera activa -->
             <RaceKitShowcase
                 v-if="featuredKit"

@@ -79,7 +79,7 @@ class BannerController extends Controller
             'page' => [
                 'required',
                 'string',
-                'in:home,galeria,productos,resultados,eventos',
+                'in:home,galeria,clubes,productos,resultados,eventos,avisos',
             ],
 
             'title' => [
@@ -228,7 +228,7 @@ class BannerController extends Controller
             'page' => [
                 'required',
                 'string',
-                'in:home,galeria,productos,resultados,eventos',
+                'in:home,galeria,clubes,productos,resultados,eventos,avisos',
             ],
 
             'title' => [

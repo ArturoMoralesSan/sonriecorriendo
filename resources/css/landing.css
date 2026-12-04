@@ -3213,6 +3213,520 @@
 }
 
 /* =========================================================
+   AVISOS (carrusel administrable desde Banners > Avisos)
+   ========================================================= */
+
+.landing-promos-section {
+    position: relative;
+    overflow: hidden;
+    padding: 80px 0 70px;
+
+    color: #ffffff;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.08), transparent 40%),
+        linear-gradient(135deg, #12558c 0%, #6753b7 45%, #b02758 80%, #e02132 100%);
+}
+
+.landing-promos-section .landing-container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Decoración */
+.landing-promos-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    pointer-events: none;
+    animation: landing-promos-float 14s ease-in-out infinite;
+}
+
+.landing-promos-blob--one {
+    top: -160px;
+    right: -120px;
+    width: 440px;
+    height: 440px;
+    background: rgba(244, 139, 176, 0.28);
+}
+
+.landing-promos-blob--two {
+    bottom: -200px;
+    left: -140px;
+    width: 480px;
+    height: 480px;
+    background: rgba(36, 158, 219, 0.25);
+    animation-delay: -7s;
+}
+
+@keyframes landing-promos-float {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(30px, 20px) scale(1.08);
+    }
+}
+
+/* Encabezado: insignia + controles */
+.landing-promos-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.landing-promos-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px 9px 30px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.landing-promos-pulse {
+    position: absolute;
+    left: 13px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffd84d;
+}
+
+.landing-promos-pulse::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: 50%;
+    background: inherit;
+    animation: landing-promos-ping 1.6s ease-out infinite;
+}
+
+@keyframes landing-promos-ping {
+    to {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+.landing-promos-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.landing-promos-nav button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.landing-promos-nav button:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: scale(1.06);
+}
+
+.landing-promos-counter {
+    min-width: 44px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0.85;
+}
+
+/* Diapositiva */
+.landing-promos-stage {
+    position: relative;
+}
+
+.landing-promo-slide {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 56px;
+}
+
+.landing-promo-slide--no-image {
+    grid-template-columns: 1fr;
+    max-width: 820px;
+}
+
+.landing-promo-media {
+    position: relative;
+}
+
+.landing-promo-media::before {
+    position: absolute;
+    inset: 8% 8% -4%;
+    content: '';
+    border-radius: 28px;
+    background: rgba(255, 216, 77, 0.35);
+    filter: blur(40px);
+}
+
+.landing-promo-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+
+    background: none;
+    border: 0;
+    border-radius: 24px;
+    cursor: zoom-in;
+
+    box-shadow: 0 25px 50px rgba(10, 20, 50, 0.4);
+    transform: rotate(-2deg);
+    transition: transform 0.4s ease;
+}
+
+.landing-promo-image:hover {
+    transform: rotate(0deg) scale(1.02);
+}
+
+.landing-promo-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.landing-promo-zoom {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.landing-promo-image:hover .landing-promo-zoom,
+.landing-promo-image:focus-visible .landing-promo-zoom {
+    opacity: 1;
+}
+
+.landing-promo-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.landing-promo-body h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(1.9rem, 3.4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.landing-promo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.landing-promo-text p {
+    margin: 0;
+}
+
+.landing-promo-text strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.landing-promo-text .landing-promo-lead {
+    padding: 14px 18px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-left: 4px solid #ffd84d;
+    border-radius: 12px;
+
+    font-size: 1.08rem;
+    line-height: 1.55;
+}
+
+.landing-promo-text ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-promo-text li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.landing-promo-text li svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: #ffd84d;
+}
+
+/* Botón */
+.landing-promo-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    margin-top: 4px;
+    padding: 0 26px;
+
+    color: #b02758 !important;
+    background: #ffffff;
+    border-radius: 14px;
+
+    font-size: 0.98rem;
+    font-weight: 800;
+    text-decoration: none;
+
+    box-shadow: 0 12px 26px rgba(10, 20, 50, 0.25);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.landing-promo-button--whatsapp {
+    color: #ffffff !important;
+    background: #25d366;
+}
+
+.landing-promo-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(10, 20, 50, 0.32);
+}
+
+.landing-promo-button svg {
+    transition: transform 0.25s ease;
+}
+
+.landing-promo-button:hover svg {
+    transform: translateX(3px);
+}
+
+/* Puntos con barra de progreso del autoplay */
+.landing-promos-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+}
+
+.landing-promos-dots button {
+    position: relative;
+    width: 28px;
+    height: 6px;
+    padding: 0;
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.3);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+
+    transition: width 0.3s ease;
+}
+
+.landing-promos-dots button.is-active {
+    width: 56px;
+}
+
+.landing-promos-dots button span {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    background: #ffffff;
+    border-radius: inherit;
+}
+
+.landing-promos-dots button.is-active span {
+    animation: landing-promos-progress var(--promo-autoplay, 9000ms) linear forwards;
+}
+
+.landing-promos-dots button.is-active.is-paused span {
+    animation-play-state: paused;
+}
+
+@keyframes landing-promos-progress {
+    to {
+        width: 100%;
+    }
+}
+
+/* Transiciones entre avisos */
+.landing-promo-next-enter-active,
+.landing-promo-next-leave-active,
+.landing-promo-prev-enter-active,
+.landing-promo-prev-leave-active {
+    transition:
+        opacity 0.35s ease,
+        transform 0.35s ease;
+}
+
+.landing-promo-next-enter-from,
+.landing-promo-prev-leave-to {
+    opacity: 0;
+    transform: translateX(40px);
+}
+
+.landing-promo-next-leave-to,
+.landing-promo-prev-enter-from {
+    opacity: 0;
+    transform: translateX(-40px);
+}
+
+/* Imagen ampliada */
+.landing-promo-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+
+    background: rgba(8, 14, 30, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+.landing-promo-lightbox img {
+    max-width: min(92vw, 900px);
+    max-height: 88vh;
+    border-radius: 16px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+.landing-promo-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.15);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.landing-promo-lightbox-enter-active,
+.landing-promo-lightbox-leave-active {
+    transition: opacity 0.25s ease;
+}
+
+.landing-promo-lightbox-enter-from,
+.landing-promo-lightbox-leave-to {
+    opacity: 0;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .landing-promo-slide {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .landing-promo-media {
+        max-width: 440px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .landing-promos-section {
+        padding: 56px 0 50px;
+    }
+
+    .landing-promos-top {
+        margin-bottom: 22px;
+    }
+
+    .landing-promos-badge {
+        font-size: 0.7rem;
+    }
+
+    .landing-promos-nav button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .landing-promos-counter {
+        display: none;
+    }
+
+    .landing-promo-image {
+        transform: none;
+    }
+
+    .landing-promo-button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-promos-blob,
+    .landing-promos-pulse::after,
+    .landing-promos-dots button.is-active span {
+        animation: none;
+    }
+
+    .landing-promo-image,
+    .landing-promo-button,
+    .landing-promo-button svg,
+    .landing-promo-next-enter-active,
+    .landing-promo-next-leave-active,
+    .landing-promo-prev-enter-active,
+    .landing-promo-prev-leave-active {
+        transition: none;
+    }
+}
+
+/* =========================================================
    GALERÍA
    ========================================================= */
 
