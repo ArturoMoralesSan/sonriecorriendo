@@ -19,7 +19,9 @@ const getRaceYear = (): string => {
         return '';
     }
 
-    return new Date(props.race.event_date).getFullYear().toString();
+    // La fecha llega como "YYYY-MM-DD..." en UTC; se toma el año del
+    // texto para no desfasarlo con la zona horaria del navegador.
+    return props.race.event_date.slice(0, 4);
 };
 </script>
 
@@ -48,7 +50,7 @@ const getRaceYear = (): string => {
                     <template v-if="props.race">
                         Descubre a quienes llevaron cada kilómetro
                         hasta el límite y conoce los resultados
-                        de la edición {{ getRaceYear() }}.
+                        de {{ props.race.name }}.
                     </template>
 
                     <template v-else>

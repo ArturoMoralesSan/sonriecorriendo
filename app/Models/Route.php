@@ -42,7 +42,8 @@ class Route extends Model
      *   {
      *     label: "10 km",
      *     path: "12.5,40 13.1,41.2" (camino dibujado, opcional),
-     *     gpx: "routes/1/gpx/abc.gpx", gpx_km: 10.02, directions_url (opcionales),
+     *     gpx: "routes/1/gpx/abc.gpx", gpx_name: "Sonríe Corriendo 5K",
+     *     gpx_km: 10.02, directions_url (opcionales),
      *     points: [
      *       { km: 2.5, type: "hidratacion", title: "Hidratación", description: "Cerca de Balcones" },
      *     ],
@@ -66,6 +67,19 @@ class Route extends Model
      * de "embed" para mostrarlo en un iframe. Acepta también un
      * <iframe> pegado completo. Solo se permiten dominios de Google Maps.
      */
+    /**
+     * Nombre del GPX al descargarlo, sin ".gpx": quita los caracteres que
+     * no admiten los sistemas de archivos. Null si queda vacío.
+     */
+    public static function gpxFileName(?string $value): ?string
+    {
+        $name = preg_replace('/\.gpx$/i', '', trim((string) $value));
+        $name = preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', (string) $name);
+        $name = trim((string) preg_replace('/\s+/u', ' ', (string) $name), ' .');
+
+        return $name === '' ? null : mb_substr($name, 0, 80);
+    }
+
     public static function normalizeEmbedUrl(?string $value): ?string
     {
         $value = trim((string) $value);

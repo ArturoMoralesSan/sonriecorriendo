@@ -127,42 +127,96 @@ class GpxTrack
     }
 
     /**
-     * Ruta a pie en Google Maps (gratis, sin API key). Maps admite hasta
-     * 9 paradas intermedias: se reparten por distancia.
+     * Ruta a pie en Google Maps (gratis, sin API key). Maps no puede
+     * mostrar el GPX: traza su propio camino entre paradas, y admite
+     * hasta 9 intermedias. Se usan las vueltas que dan forma al recorrido
+     * (las que más se apartan de la línea entre las ya elegidas), para que
+     * Maps siga las mismas calles en lugar de buscar atajos.
      */
     public function directionsUrl(): string
     {
-        $stops = 9;
-        $reached = $this->reached();
-        $total = end($reached);
-        $waypoints = [];
-        $index = 0;
+        $last = count($this->points) - 1;
 
-        for ($stop = 1; $stop <= $stops; $stop++) {
-            $target = $total * $stop / ($stops + 1);
+        $waypoints = array_map(
+            fn (int $index) => self::format($this->points[$index]),
+            $this->turns(9),
+        );
 
-            while ($reached[$index + 1] < $target) {
-                $index++;
-            }
-
-            $length = $reached[$index + 1] - $reached[$index];
-            $part = $length > 0 ? ($target - $reached[$index]) / $length : 0;
-            $from = $this->points[$index];
-            $to = $this->points[$index + 1];
-
-            $waypoints[] = self::format([
-                'lat' => $from['lat'] + ($to['lat'] - $from['lat']) * $part,
-                'lon' => $from['lon'] + ($to['lon'] - $from['lon']) * $part,
-            ]);
-        }
-
-        return 'https://www.google.com/maps/dir/?'.http_build_query([
+        return 'https://www.google.com/maps/dir/?'.http_build_query(array_filter([
             'api' => 1,
             'travelmode' => 'walking',
             'origin' => self::format($this->points[0]),
-            'destination' => self::format($this->points[count($this->points) - 1]),
+            'destination' => self::format($this->points[$last]),
             'waypoints' => implode('|', $waypoints),
-        ]);
+        ], fn ($value) => $value !== ''));
+    }
+
+    /**
+     * Índices de hasta $max puntos intermedios que mejor conservan la
+     * forma del recorrido (Douglas-Peucker por pasos), en orden.
+     *
+     * @return array<int, int>
+     */
+    private function turns(int $max, float $minMeters = 15.0): array
+    {
+        $last = count($this->points) - 1;
+
+        if ($last < 2) {
+            return [];
+        }
+
+        // Metros sobre un plano local (suficiente para una ciudad).
+        $lat0 = deg2rad(array_sum(array_column($this->points, 'lat')) / count($this->points));
+        $xy = array_map(fn (array $p) => [
+            deg2rad($p['lon']) * cos($lat0) * 6371000,
+            deg2rad($p['lat']) * 6371000,
+        ], $this->points);
+
+        $chosen = [0, $last];
+
+        while (count($chosen) - 2 < $max) {
+            $best = null;
+            $bestDistance = $minMeters;
+
+            for ($k = 0, $n = count($chosen) - 1; $k < $n; $k++) {
+                [$from, $to] = [$chosen[$k], $chosen[$k + 1]];
+
+                for ($i = $from + 1; $i < $to; $i++) {
+                    $distance = self::segmentDistance($xy[$i], $xy[$from], $xy[$to]);
+
+                    if ($distance > $bestDistance) {
+                        [$best, $bestDistance] = [$i, $distance];
+                    }
+                }
+            }
+
+            if ($best === null) {
+                break;
+            }
+
+            $chosen[] = $best;
+            sort($chosen);
+        }
+
+        return array_slice($chosen, 1, -1);
+    }
+
+    /**
+     * Distancia de un punto al segmento a-b (todo en metros).
+     *
+     * @param  array{0: float, 1: float}  $p
+     * @param  array{0: float, 1: float}  $a
+     * @param  array{0: float, 1: float}  $b
+     */
+    private static function segmentDistance(array $p, array $a, array $b): float
+    {
+        [$dx, $dy] = [$b[0] - $a[0], $b[1] - $a[1]];
+        $length = $dx * $dx + $dy * $dy;
+        $t = $length > 0
+            ? max(0, min(1, (($p[0] - $a[0]) * $dx + ($p[1] - $a[1]) * $dy) / $length))
+            : 0;
+
+        return hypot($p[0] - $a[0] - $t * $dx, $p[1] - $a[1] - $t * $dy);
     }
 
     /** @param  array{lat: float, lon: float}  $point */

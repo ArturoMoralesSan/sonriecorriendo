@@ -105,11 +105,25 @@ class HomeController extends Controller
             ->limit(2)
             ->get();
 
-         
+        /*
+         * Resultados: la última carrera culminada que tenga enlace de
+         * resultados. Culminada = marcada como finalizada o con fecha
+         * ya pasada (aunque no se haya cambiado el estado).
+         */
         $winnerRace = Race::query()
-            ->where('status', 'finished')
+            ->whereIn('status', [
+                'published',
+                'registration_open',
+                'registration_closed',
+                'finished',
+            ])
             ->whereNotNull('event_date')
-            ->where('event_date', '<=', now())
+            ->whereDate('event_date', '<=', $today->toDateString())
+            ->where(function ($query) use ($today) {
+                $query
+                    ->where('status', 'finished')
+                    ->orWhereDate('event_date', '<', $today->toDateString());
+            })
             ->whereNotNull('results_url')
             ->where('results_url', '!=', '')
             ->orderByDesc('event_date')
@@ -117,10 +131,10 @@ class HomeController extends Controller
             ->first([
                 'id',
                 'name',
+                'slug',
                 'event_date',
                 'results_url',
             ]);
-
 
 
         /*
@@ -440,7 +454,8 @@ class HomeController extends Controller
 
         return Storage::disk('public')->download(
             $file,
-            Str::slug("{$route->title} {$data['label']}").'.gpx',
+            (Route::gpxFileName($data['gpx_name'] ?? null)
+                ?? Str::slug("{$route->title} {$data['label']}")).'.gpx',
             ['Content-Type' => 'application/gpx+xml'],
         );
     }

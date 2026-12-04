@@ -3,19 +3,35 @@ import { Link, usePage } from '@inertiajs/vue3';
 
 import {
     BadgeCheck,
+    BookOpen,
     BriefcaseBusiness,
+    Building2,
     CalendarDays,
+    CircleUserRound,
     CreditCard,
+    Handshake,
+    Image,
+    Images,
+    KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    MapPin,
+    Package,
+    Receipt,
+    Route,
+    Settings,
     Shield,
+    ShoppingBag,
     ShoppingCart,
     Store,
     Tag,
     Ticket,
     Trophy,
     Users,
+    UsersRound,
+    Map as MapIcon,
 } from '@lucide/vue';
+import type { LucideIcon } from '@lucide/vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -61,20 +77,36 @@ const page = usePage();
 
 const menus = page.props.menus as Menu[];
 
-const icons = {
+/** Íconos que puede usar el menú (columna `icon` de menus y links). */
+const icons: Record<string, LucideIcon> = {
     BadgeCheck,
+    BookOpen,
     BriefcaseBusiness,
+    Building2,
     CalendarDays,
+    CircleUserRound,
     CreditCard,
+    Handshake,
+    Image,
+    Images,
+    KeyRound,
     LayoutDashboard,
     LayoutGrid,
+    Map: MapIcon,
+    MapPin,
+    Package,
+    Receipt,
+    Route,
+    Settings,
     Shield,
+    ShoppingBag,
     ShoppingCart,
     Store,
     Tag,
     Ticket,
     Trophy,
     Users,
+    UsersRound,
 };
 
 function getIcon(icon: string | null) {
@@ -82,7 +114,7 @@ function getIcon(icon: string | null) {
         return LayoutGrid;
     }
 
-    return icons[icon as keyof typeof icons] ?? LayoutGrid;
+    return icons[icon] ?? LayoutGrid;
 }
 
 const mainNavItems: NavItem[] = menus.map((menu) => {

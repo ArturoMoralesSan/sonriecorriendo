@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
+import GpxThumbnail from '@/components/admin/GpxThumbnail.vue';
 import RouteMapCanvas from '@/components/landing/RouteMapCanvas.vue';
 import type { RouteDetailForm, RoutePointType } from '@/lib/routeDetail';
 import { isPlaced, kmShort, POINT_TYPES, pointTypeLabel } from '@/lib/routeDetail';
@@ -109,6 +110,7 @@ const addDistance = () => {
         gpx: '',
         gpx_km: null,
         gpx_file: null,
+        gpx_name: '',
         points: isFirst
             ? [
                   { km: 0, type: 'salida', title: 'Salida', description: '', x: null, y: null },
@@ -131,6 +133,7 @@ const duplicateDistance = (index: number) => {
         gpx: '',
         gpx_km: null,
         gpx_file: null,
+        gpx_name: '',
         points: source.points.map((point) => ({ ...point })),
     });
 
@@ -271,7 +274,14 @@ const onGpxSelected = (event: Event, distanceIndex: number) => {
     const file = input.files?.[0];
 
     if (file) {
-        detail.value.distances[distanceIndex].gpx_file = file;
+        const distance = detail.value.distances[distanceIndex];
+
+        distance.gpx_file = file;
+
+        // Sugiere el nombre del archivo; la persona lo puede cambiar.
+        if (!distance.gpx_name.trim()) {
+            distance.gpx_name = file.name.replace(/\.gpx$/i, '');
+        }
     }
 
     // Permite volver a elegir el mismo archivo.
@@ -287,6 +297,10 @@ const removeGpx = (distanceIndex: number) => {
     } else {
         distance.gpx = '';
         distance.gpx_km = null;
+    }
+
+    if (!distance.gpx && !distance.gpx_file) {
+        distance.gpx_name = '';
     }
 };
 
@@ -989,6 +1003,44 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
                                     </span>
                                 </div>
 
+                                <div
+                                    v-if="distance.gpx || distance.gpx_file"
+                                    class="gpx-preview"
+                                >
+                                    <GpxThumbnail
+                                        :file="distance.gpx_file"
+                                        :src="distance.gpx ? `/storage/${distance.gpx}` : null"
+                                    />
+
+                                    <label class="gpx-name">
+                                        <span class="form-label">
+                                            Nombre del archivo
+                                        </span>
+                                        <span class="gpx-name-input">
+                                            <input
+                                                v-model="distance.gpx_name"
+                                                type="text"
+                                                class="form-input"
+                                                maxlength="80"
+                                                placeholder="Ej. Sonríe Corriendo 5K"
+                                            />
+                                            <span class="gpx-name-ext">.gpx</span>
+                                        </span>
+                                        <span class="form-hint">
+                                            Así se llamará el archivo que descarguen los
+                                            corredores. Si lo dejas vacío se usa el
+                                            nombre de la ruta y la distancia.
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <p
+                                    v-if="errors[`distances.${dIndex}.gpx_name`]"
+                                    class="form-error"
+                                >
+                                    {{ errors[`distances.${dIndex}.gpx_name`] }}
+                                </p>
+
                                 <p class="form-hint">
                                     Expórtalo de Strava, Garmin u otra app. Se
                                     publica solo el recorrido, sin horas ni
@@ -1505,6 +1557,38 @@ const hasDistanceErrors = (errors: Partial<Record<string, string>>, index: numbe
 
 .chip-btn:focus-within {
     border-style: solid;
+}
+
+.gpx-preview {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.gpx-name {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.gpx-name-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gpx-name-input .form-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.gpx-name-ext {
+    color: #5b6f7c;
+    font-size: 13px;
 }
 
 .gpx-status {

@@ -795,6 +795,8 @@ class RouteController extends Controller
             'distances.*.path' => ['nullable', 'string', 'max:20000', 'regex:'.Route::PATH_PATTERN],
             // GPX guardado que se conserva, y archivo nuevo.
             'distances.*.gpx' => ['nullable', 'string', 'max:255'],
+            // Nombre con el que se descarga el archivo (sin ".gpx").
+            'distances.*.gpx_name' => ['nullable', 'string', 'max:80'],
             'distances.*.gpx_file' => [
                 'nullable',
                 'file',
@@ -826,6 +828,7 @@ class RouteController extends Controller
             'distances.*.path.regex' => 'El camino dibujado no es válido. Bórralo y vuelve a dibujarlo.',
             'distances.*.gpx_file.extensions' => 'El archivo debe tener extensión .gpx.',
             'distances.*.gpx_file.max' => 'El GPX puede pesar como máximo 10 MB.',
+            'distances.*.gpx_name.max' => 'El nombre del archivo puede tener como máximo 80 caracteres.',
             'distances.*.points.*.title.required' => 'Cada punto necesita un título.',
             'distances.*.points.*.type.in' => 'El tipo de punto no es válido.',
         ]);
@@ -926,23 +929,25 @@ class RouteController extends Controller
      * misma ruta).
      *
      * @param  array<string, mixed>  $distance
-     * @return array{gpx: string|null, gpx_km: float|null, directions_url: string|null}
+     * @return array{gpx: string|null, gpx_name: string|null, gpx_km: float|null, directions_url: string|null}
      */
     private function gpxData(array $distance, Route $route, string $title): array
     {
         $file = $distance['gpx_file'] ?? null;
         $track = $file instanceof UploadedFile ? $this->readGpx($file) : null;
+        $name = Route::gpxFileName((string) ($distance['gpx_name'] ?? ''));
 
         if ($track) {
             $path = "routes/{$route->id}/gpx/".Str::random(40).'.gpx';
 
             Storage::disk('public')->put(
                 $path,
-                $track->toXml("{$title} - ".trim($distance['label'])),
+                $track->toXml($name ?? "{$title} - ".trim($distance['label'])),
             );
 
             return [
                 'gpx' => $path,
+                'gpx_name' => $name,
                 'gpx_km' => $track->km(),
                 'directions_url' => $track->directionsUrl(),
             ];
@@ -953,10 +958,21 @@ class RouteController extends Controller
                 && $item['gpx'] === ($distance['gpx'] ?? null),
         );
 
+        if (! $current) {
+            return ['gpx' => null, 'gpx_name' => null, 'gpx_km' => null, 'directions_url' => null];
+        }
+
+        // El enlace a Maps se vuelve a calcular con el GPX guardado, por si
+        // cambió la forma de armarlo.
+        $stored = Storage::disk('public')->exists($current['gpx'])
+            ? GpxTrack::parse((string) Storage::disk('public')->get($current['gpx']))
+            : null;
+
         return [
-            'gpx' => $current['gpx'] ?? null,
+            'gpx' => $current['gpx'],
+            'gpx_name' => $name,
             'gpx_km' => $current['gpx_km'] ?? null,
-            'directions_url' => $current['directions_url'] ?? null,
+            'directions_url' => $stored?->directionsUrl() ?? ($current['directions_url'] ?? null),
         ];
     }
 

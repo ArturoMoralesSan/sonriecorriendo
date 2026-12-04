@@ -29,6 +29,8 @@ export interface RouteDistance {
     /** Archivo GPX guardado y su distancia real. */
     gpx?: string | null;
     gpx_km?: number | null;
+    /** Nombre con el que se descarga el GPX (sin ".gpx"). */
+    gpx_name?: string | null;
     /** Ruta en Google Maps. */
     directions_url?: string | null;
 }
@@ -116,6 +118,8 @@ export interface RouteDetailForm {
         gpx: string;
         gpx_km: number | null;
         gpx_file: File | null;
+        /** Nombre del archivo al descargarlo ('' = el automático). */
+        gpx_name: string;
         points: {
             km: number | '' | null;
             type: RoutePointType;
@@ -144,6 +148,7 @@ export const makeDetailForm = (
         gpx: distance.gpx ?? '',
         gpx_km: distance.gpx_km ?? null,
         gpx_file: null,
+        gpx_name: distance.gpx_name ?? '',
         points: (distance.points ?? []).map((point) => ({
             km: point.km ?? '',
             type: point.type,
@@ -170,6 +175,7 @@ export const detailPayload = (detail: RouteDetailForm) => ({
         path: distance.path.includes(' ') ? distance.path : '',
         gpx: distance.gpx,
         gpx_file: distance.gpx_file,
+        gpx_name: distance.gpx_name.trim(),
         points: distance.points.map((point) => ({
             km: point.km === null ? '' : point.km,
             type: point.type,
