@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Route;
 use App\Models\User;
-use App\Support\GpxTrack;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -212,13 +211,6 @@ class RouteDetailTest extends TestCase
 
         $this->assertEqualsWithDelta(1.11, $route->distances[1]['gpx_km'], 0.01);
 
-        parse_str((string) parse_url($route->distances[1]['directions_url'], PHP_URL_QUERY), $query);
-
-        $this->assertSame('24.020000,-104.670000', $query['origin']);
-        $this->assertSame('24.030000,-104.670000', $query['destination']);
-        // Recta: no hacen falta paradas intermedias.
-        $this->assertArrayNotHasKey('waypoints', $query);
-
         $content = $this->get("/rutas/{$route->id}/gpx/1")
             ->assertOk()
             ->assertDownload('ruta-rio-5-km.gpx')
@@ -250,7 +242,6 @@ class RouteDetailTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertNull($route->refresh()->distances[0]['gpx']);
-        $this->assertNull($route->distances[0]['directions_url']);
         Storage::disk('public')->assertMissing($gpx);
     }
 
@@ -293,32 +284,6 @@ class RouteDetailTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('Ruta final', $route->refresh()->distances[0]['gpx_name']);
-    }
-
-    public function test_el_enlace_a_maps_pasa_por_las_vueltas_del_recorrido(): void
-    {
-        // Cuadra: sale al norte, vuelta a la derecha, al sur y de regreso.
-        $corners = [[24.020, -104.670], [24.025, -104.670], [24.025, -104.665], [24.020, -104.665], [24.020, -104.670]];
-        $points = '';
-
-        for ($c = 0; $c < 4; $c++) {
-            for ($step = 0; $step < 10; $step++) {
-                $lat = $corners[$c][0] + ($corners[$c + 1][0] - $corners[$c][0]) * $step / 10;
-                $lon = $corners[$c][1] + ($corners[$c + 1][1] - $corners[$c][1]) * $step / 10;
-                $points .= sprintf('<trkpt lat="%.6F" lon="%.6F"/>', $lat, $lon);
-            }
-        }
-
-        $points .= '<trkpt lat="24.020000" lon="-104.670000"/>';
-
-        $track = GpxTrack::parse("<gpx><trk><trkseg>{$points}</trkseg></trk></gpx>");
-
-        parse_str((string) parse_url($track->directionsUrl(), PHP_URL_QUERY), $query);
-
-        $this->assertSame(
-            ['24.025000,-104.670000', '24.025000,-104.665000', '24.020000,-104.665000'],
-            explode('|', $query['waypoints']),
-        );
     }
 
     public function test_rechaza_gpx_invalido_y_archivos_ajenos(): void

@@ -8,7 +8,6 @@ import {
     ArrowLeft,
     Download,
     Edit,
-    ExternalLink,
     FileImage,
     ImagePlus,
     MapPin,
@@ -369,20 +368,8 @@ defineOptions({
 
                     <div v-if="distance.gpx" class="route-links-actions">
                         <a
-                            v-if="distance.directions_url"
-                            :href="distance.directions_url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="admin-btn admin-btn-secondary"
-                        >
-                            <MapPin :size="14" />
-                            Abrir ruta en Maps
-                            <ExternalLink :size="13" />
-                        </a>
-
-                        <a
                             :href="getMediaUrl(distance.gpx)"
-                            :download="`${props.route.title} ${distance.label}.gpx`"
+                            :download="`${distance.gpx_name || `${props.route.title} ${distance.label}`}.gpx`"
                             class="admin-btn admin-btn-secondary"
                         >
                             <Download :size="14" />

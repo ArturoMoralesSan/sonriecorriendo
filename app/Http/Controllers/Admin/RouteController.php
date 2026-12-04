@@ -924,12 +924,11 @@ class RouteController extends Controller
     }
 
     /**
-     * GPX y ruta de Google Maps de una distancia. Salen del archivo nuevo;
-     * si no hay, se conserva el GPX que ya tenía (solo si pertenece a esta
-     * misma ruta).
+     * GPX de una distancia. Sale del archivo nuevo; si no hay, se conserva
+     * el GPX que ya tenía (solo si pertenece a esta misma ruta).
      *
      * @param  array<string, mixed>  $distance
-     * @return array{gpx: string|null, gpx_name: string|null, gpx_km: float|null, directions_url: string|null}
+     * @return array{gpx: string|null, gpx_name: string|null, gpx_km: float|null}
      */
     private function gpxData(array $distance, Route $route, string $title): array
     {
@@ -945,12 +944,7 @@ class RouteController extends Controller
                 $track->toXml($name ?? "{$title} - ".trim($distance['label'])),
             );
 
-            return [
-                'gpx' => $path,
-                'gpx_name' => $name,
-                'gpx_km' => $track->km(),
-                'directions_url' => $track->directionsUrl(),
-            ];
+            return ['gpx' => $path, 'gpx_name' => $name, 'gpx_km' => $track->km()];
         }
 
         $current = collect($route->distances ?? [])->first(
@@ -958,21 +952,10 @@ class RouteController extends Controller
                 && $item['gpx'] === ($distance['gpx'] ?? null),
         );
 
-        if (! $current) {
-            return ['gpx' => null, 'gpx_name' => null, 'gpx_km' => null, 'directions_url' => null];
-        }
-
-        // El enlace a Maps se vuelve a calcular con el GPX guardado, por si
-        // cambió la forma de armarlo.
-        $stored = Storage::disk('public')->exists($current['gpx'])
-            ? GpxTrack::parse((string) Storage::disk('public')->get($current['gpx']))
-            : null;
-
         return [
-            'gpx' => $current['gpx'],
-            'gpx_name' => $name,
+            'gpx' => $current['gpx'] ?? null,
+            'gpx_name' => $current ? $name : null,
             'gpx_km' => $current['gpx_km'] ?? null,
-            'directions_url' => $stored?->directionsUrl() ?? ($current['directions_url'] ?? null),
         ];
     }
 

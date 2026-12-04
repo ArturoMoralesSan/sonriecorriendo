@@ -31,8 +31,6 @@ export interface RouteDistance {
     gpx_km?: number | null;
     /** Nombre con el que se descarga el GPX (sin ".gpx"). */
     gpx_name?: string | null;
-    /** Ruta en Google Maps. */
-    directions_url?: string | null;
 }
 
 /** Campos de detalle tal como llegan del servidor. */

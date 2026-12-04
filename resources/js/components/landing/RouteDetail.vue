@@ -51,14 +51,8 @@ const activeDistance = computed(
     () => distances.value[activeIndex.value] ?? distances.value[0] ?? null,
 );
 
-/** El recorrido completo; si no se ha trazado, el punto de salida. */
-const mapsUrl = computed(
-    () => activeDistance.value?.directions_url || props.route.maps_url || null,
-);
-
-const mapsLabel = computed(() =>
-    activeDistance.value?.directions_url ? 'Abrir ruta en Maps' : 'Abrir en Maps',
-);
+/** Ubicación del evento en Maps (el recorrido se comparte solo como GPX). */
+const mapsUrl = computed(() => props.route.maps_url || null);
 
 const gpxUrl = computed(() =>
     activeDistance.value?.gpx
@@ -219,7 +213,7 @@ const formatKm = (km: number | null): string =>
                                 class="route-maps-button"
                             >
                                 <MapPin :size="16" />
-                                {{ mapsLabel }}
+                                Abrir en Maps
                                 <ExternalLink :size="14" />
                             </a>
 
@@ -269,7 +263,7 @@ const formatKm = (km: number | null): string =>
                             class="route-maps-button is-inline"
                         >
                             <MapPin :size="16" />
-                            {{ mapsLabel }}
+                            Abrir en Maps
                             <ExternalLink :size="14" />
                         </a>
 

@@ -43,7 +43,7 @@ class Route extends Model
      *     label: "10 km",
      *     path: "12.5,40 13.1,41.2" (camino dibujado, opcional),
      *     gpx: "routes/1/gpx/abc.gpx", gpx_name: "Sonríe Corriendo 5K",
-     *     gpx_km: 10.02, directions_url (opcionales),
+     *     gpx_km: 10.02 (opcionales),
      *     points: [
      *       { km: 2.5, type: "hidratacion", title: "Hidratación", description: "Cerca de Balcones" },
      *     ],
