@@ -271,6 +271,17 @@ const getRegistrationUrl = (
     return price?.registration_url ?? null;
 };
 
+/*
+ * Cualquier precio cuyo nombre contenga "preventa" (p. ej.
+ * "Preventa especial") cuenta como preventa para el candado.
+ */
+const isPresalePrice = (
+    price: any,
+): boolean =>
+    /pre[\s-]?venta/.test(
+        String(price?.name || '').toLowerCase(),
+    );
+
 const getPriceLabel = (
     price: any,
 ): string => {
@@ -287,20 +298,19 @@ const getPriceLabel = (
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
 
-    if (
-        normalized.includes('preventa') ||
-        normalized.includes('pre-venta') ||
-        normalized.includes('pre venta')
-    ) {
+    // Solo se normaliza cuando el nombre es exactamente "preventa";
+    // variantes como "Preventa especial" conservan su nombre.
+    if (/^pre[\s-]?venta$/.test(normalized)) {
         return 'Preventa';
     }
 
+    // Igual con la venta: solo nombres exactos se muestran como
+    // "Venta"; cualquier otro (p. ej. "Venta regular día del
+    // evento") conserva su nombre.
     if (
-        normalized === 'venta' ||
-        normalized.includes('venta regular') ||
-        normalized.includes('venta normal') ||
-        normalized.includes('regular') ||
-        normalized.includes('normal')
+        /^(venta( regular| normal)?|regular|normal)$/.test(
+            normalized,
+        )
     ) {
         return 'Venta';
     }
@@ -340,7 +350,7 @@ const isRegistrationOpen = computed(
         (race?.distances ?? []).some((distance: any) =>
             (distance?.prices ?? []).some(
                 (price: any) =>
-                    getPriceLabel(price) === 'Preventa' &&
+                    isPresalePrice(price) &&
                     isPriceCurrent(price),
             ),
         ),
