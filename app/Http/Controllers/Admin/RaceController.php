@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRaceRequest;
 use App\Http\Requests\Admin\UpdateRaceRequest;
 use App\Models\Race;
-use App\Models\RaceKitImage;
 use App\Models\RaceInclusion;
+use App\Models\RaceKitImage;
 use App\Models\RaceRecoveryItem;
 use App\Support\PublicUpload;
 use Carbon\Carbon;
@@ -138,6 +138,9 @@ class RaceController extends Controller
 
             return $race;
         });
+
+        // Ajustar el estado según las fechas capturadas.
+        $race->load('distances.prices')->syncAutomaticStatus();
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -314,6 +317,9 @@ class RaceController extends Controller
                 $request
             );
         });
+
+        // Ajustar el estado según las fechas capturadas.
+        $race->refresh()->load('distances.prices')->syncAutomaticStatus();
 
         Inertia::flash('toast', [
             'type' => 'success',

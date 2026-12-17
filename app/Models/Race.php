@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Race extends Model
 {
@@ -112,6 +115,144 @@ class Race extends Model
 
         return $upcoming(['registration_open'])
             ?? $upcoming(['published', 'registration_closed']);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Estado automático por fechas
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Estados que se actualizan solos según las fechas.
+     * "Borrador" y "Cancelada" siempre se controlan a mano.
+     */
+    public const AUTOMATIC_STATUSES = [
+        'published',
+        'registration_open',
+        'registration_closed',
+        'finished',
+    ];
+
+    /**
+     * Calcula el estado que le corresponde a la carrera en este momento:
+     *
+     * - Ya pasó el día del evento            → Finalizada.
+     * - Ya pasó el cierre de inscripciones   → Inscripciones cerradas.
+     * - Ya llegó la apertura de inscripciones,
+     *   o hay una preventa vigente           → Inscripciones abiertas.
+     * - Aún no abren inscripciones ni preventa → Publicada.
+     *
+     * Si la carrera no tiene fechas que lo indiquen, conserva su estado.
+     */
+    public function resolveAutomaticStatus(?CarbonInterface $now = null): string
+    {
+        $now ??= now();
+
+        if (! in_array($this->status, self::AUTOMATIC_STATUSES, true)) {
+            return $this->status;
+        }
+
+        if (
+            $this->event_date &&
+            $this->event_date->toDateString() < $now->toDateString()
+        ) {
+            return 'finished';
+        }
+
+        if (
+            $this->registration_closes_at &&
+            $now->greaterThan($this->registration_closes_at)
+        ) {
+            return 'registration_closed';
+        }
+
+        if (
+            $this->registration_opens_at &&
+            $now->greaterThanOrEqualTo($this->registration_opens_at)
+        ) {
+            return 'registration_open';
+        }
+
+        if ($this->hasCurrentPresale($now)) {
+            return 'registration_open';
+        }
+
+        $hasPresaleDates = $this->presalePrices()
+            ->contains(fn (RacePrice $price) => $price->starts_at || $price->ends_at);
+
+        if ($this->registration_opens_at || $hasPresaleDates) {
+            return 'published';
+        }
+
+        return $this->status;
+    }
+
+    /**
+     * Aplica el estado automático y lo guarda si cambió.
+     */
+    public function syncAutomaticStatus(?CarbonInterface $now = null): bool
+    {
+        $status = $this->resolveAutomaticStatus($now);
+
+        if ($status === $this->status) {
+            return false;
+        }
+
+        $this->forceFill(['status' => $status])->saveQuietly();
+
+        return true;
+    }
+
+    /**
+     * Actualiza el estado de todas las carreras automáticas.
+     * Devuelve cuántas cambiaron.
+     */
+    public static function syncAutomaticStatuses(): int
+    {
+        $now = now();
+        $changed = 0;
+
+        static::query()
+            ->whereIn('status', self::AUTOMATIC_STATUSES)
+            ->with('distances.prices')
+            ->each(function (Race $race) use ($now, &$changed): void {
+                if ($race->syncAutomaticStatus($now)) {
+                    $changed++;
+                }
+            });
+
+        return $changed;
+    }
+
+    /**
+     * Precios activos cuyo nombre contiene "preventa"
+     * (misma regla que usa el sitio público).
+     */
+    protected function presalePrices(): Collection
+    {
+        return $this->distances
+            ->where('is_active', true)
+            ->flatMap(fn (RaceDistance $distance) => $distance->prices)
+            ->filter(fn (RacePrice $price) => $price->is_active && self::isPresaleName($price->name));
+    }
+
+    protected function hasCurrentPresale(CarbonInterface $now): bool
+    {
+        return $this->presalePrices()->contains(
+            fn (RacePrice $price) => (! $price->starts_at || $now->greaterThanOrEqualTo($price->starts_at))
+                && (! $price->ends_at || $now->lessThanOrEqualTo($price->ends_at))
+        );
+    }
+
+    protected static function isPresaleName(?string $name): bool
+    {
+        $normalized = Str::of((string) $name)
+            ->ascii()
+            ->lower()
+            ->replace([' ', '-'], '');
+
+        return $normalized->contains('preventa');
     }
 
     public function gallery(): HasMany

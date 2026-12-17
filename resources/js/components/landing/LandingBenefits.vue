@@ -10,7 +10,7 @@ const benefits = [
     {
         title: 'Eventos para todos',
         description:
-            'Carreras, maratones y más, para todas las edades y niveles.',
+            'Carreras para todas las edades y niveles.',
         icon: Trophy,
         className: 'benefit-blue',
     },

@@ -1,6 +1,8 @@
 import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { initializeTheme } from '@/composables/useAppearance';
+// Registra desde el inicio la detección de regreso con el historial.
+import '@/composables/useReloadOnHistoryBack';
 
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+
 import {
     ArrowLeft,
     BadgePercent,
@@ -16,6 +17,7 @@ import {
     Users,
     Wallet,
 } from 'lucide-vue-next';
+import { useReloadOnHistoryBack } from '@/composables/useReloadOnHistoryBack';
 
 import admin from '@/routes/admin';
 
@@ -125,6 +127,9 @@ interface Race {
 const props = defineProps<{
     race: Race;
 }>();
+
+// Al volver desde el detalle de un patrocinio, refrescar montos pagados.
+useReloadOnHistoryBack(['race']);
 
 const getStatusLabel = (status: string): string => {
     const labels: Record<string, string> = {
