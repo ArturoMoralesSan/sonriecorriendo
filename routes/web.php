@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AboutPageController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\ClubController;
+use App\Http\Controllers\Admin\CollaboratorController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -328,6 +329,21 @@ Route::middleware(['auth', 'verified'])
         )
             ->name('race-sponsors.payments.destroy')
             ->middleware('permission:sponsors.edit');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Colaboradores
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource('collaborators', CollaboratorController::class)
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:collaborators.view')
+            ->middlewareFor('create', 'permission:collaborators.create')
+            ->middlewareFor('store', 'permission:collaborators.create')
+            ->middlewareFor('edit', 'permission:collaborators.edit')
+            ->middlewareFor('update', 'permission:collaborators.edit')
+            ->middlewareFor('destroy', 'permission:collaborators.delete');
 
         /*
         |--------------------------------------------------------------------------

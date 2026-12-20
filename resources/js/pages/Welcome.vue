@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3';
 import AboutStory from '@/components/landing/AboutStory.vue';
 import LandingBenefits from '@/components/landing/LandingBenefits.vue';
 import LandingClubs from '@/components/landing/LandingClubs.vue';
+import LandingCollaborators from '@/components/landing/LandingCollaborators.vue';
 import LandingCta from '@/components/landing/LandingCta.vue';
 import LandingEvents from '@/components/landing/LandingEvents.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
@@ -24,6 +25,7 @@ defineProps<{
     products: Array<any>;
     gallery: Array<any>;
     sponsors: Array<any>;
+    collaborators: Array<any>;
     banners: Array<any>;
     promos: Array<any>;
     routes: Array<any>;
@@ -130,6 +132,8 @@ defineProps<{
             />
 
             <LandingSponsors :sponsors="sponsors" />
+
+            <LandingCollaborators :collaborators="collaborators" />
 
             <LandingClubs
                 :clubs="clubs"

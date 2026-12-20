@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\Club;
+use App\Models\Collaborator;
 use App\Models\Product;
 use App\Models\Race;
 use App\Models\RaceGallery;
@@ -81,6 +82,11 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
+
+        $collaborators = Collaborator::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'image', 'website']);
 
         $banners = Banner::query()
             ->where('page', 'home')
@@ -166,6 +172,7 @@ class HomeController extends Controller
             'products' => $products,
             'gallery' => $gallery,
             'sponsors' => $sponsors,
+            'collaborators' => $collaborators,
             'banners' => $banners,
             'promos' => $promos,
             'routes' => $routes,

@@ -104,6 +104,31 @@ class MenuSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
+        | Colaboradores
+        |--------------------------------------------------------------------------
+        */
+
+        $collaborators = Menu::updateOrCreate(
+            ['name' => 'Colaboradores'],
+            [
+                'icon' => 'BriefcaseBusiness',
+                'order' => 4,
+                'route' => null,
+                'is_submenu' => true,
+            ]
+        );
+
+        $this->link(
+            $collaborators,
+            'Listado de colaboradores',
+            'BriefcaseBusiness',
+            1,
+            'admin.collaborators.index',
+            'collaborators.view'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
         | Clubes
         |--------------------------------------------------------------------------
         */
