@@ -192,12 +192,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head :title="`${isRoute ? 'Ruta' : 'Galería'} - ${pageTitle}`">
-        <meta
-            name="description"
-            :content="pageDescription || `Revive los mejores momentos de ${pageTitle} en Sonríe Corriendo.`"
-        />
-
+    <!-- Título y descripción SEO: los pinta el servidor (prop "seo"). -->
+    <Head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" />
         <link

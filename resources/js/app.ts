@@ -87,6 +87,18 @@ router.on('navigate', (event) => {
         return;
     }
 
+    // SEO: el título y la descripción vienen del servidor en la prop "seo".
+    const seo = event.detail.page.props.seo as
+        | { title?: string | null; description?: string }
+        | undefined;
+
+    if (seo) {
+        document.title = seo.title ? `${seo.title} - ${appName}` : appName;
+        document
+            .querySelector('meta[name="description"]')
+            ?.setAttribute('content', seo.description ?? '');
+    }
+
     // Esperar a que Vue pinte la página nueva.
     requestAnimationFrame(() => requestAnimationFrame(() => autoReveal()));
 });

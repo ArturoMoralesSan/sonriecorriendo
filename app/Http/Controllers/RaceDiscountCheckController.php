@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Race;
 use App\Models\RaceDiscountParticipant;
+use App\Support\Seo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -52,7 +53,9 @@ class RaceDiscountCheckController extends Controller
      */
     public function page(): Response
     {
-        return Inertia::render('Discounts');
+        return Inertia::render('Discounts', [
+            'seo' => Seo::make('Descuentos', 'Consulta si tienes descuento para inscribirte a las carreras de Sonríe Corriendo.'),
+        ]);
     }
 
     /**

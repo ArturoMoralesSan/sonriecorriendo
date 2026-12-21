@@ -44,9 +44,38 @@
             "resources/js/pages/{$page['component']}.vue"
         ])
 
+        @php
+            $appName = config('app.name', 'Laravel');
+            $seo = $page['props']['seo'] ?? null;
+            $seoTitle = filled($seo['title'] ?? null) ? "{$seo['title']} - {$appName}" : $appName;
+            // Solo se indexan las páginas públicas que traen datos SEO.
+            $seoIndex = is_array($seo);
+        @endphp
+
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $seoTitle }}</title>
         </x-inertia::head>
+
+        @if ($seoIndex)
+            <meta name="description" content="{{ $seo['description'] }}">
+            <meta name="robots" content="index, follow">
+            <link rel="canonical" href="{{ $seo['url'] }}">
+
+            <meta property="og:site_name" content="{{ $appName }}">
+            <meta property="og:locale" content="es_MX">
+            <meta property="og:type" content="{{ $seo['type'] }}">
+            <meta property="og:title" content="{{ $seoTitle }}">
+            <meta property="og:description" content="{{ $seo['description'] }}">
+            <meta property="og:url" content="{{ $seo['url'] }}">
+            <meta property="og:image" content="{{ $seo['image'] }}">
+
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:title" content="{{ $seoTitle }}">
+            <meta name="twitter:description" content="{{ $seo['description'] }}">
+            <meta name="twitter:image" content="{{ $seo['image'] }}">
+        @else
+            <meta name="robots" content="noindex, nofollow">
+        @endif
     </head>
 
     <body class="font-sans antialiased">

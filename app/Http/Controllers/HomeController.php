@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutPage;
 use App\Models\Banner;
 use App\Models\Club;
 use App\Models\Collaborator;
 use App\Models\Product;
 use App\Models\Race;
 use App\Models\RaceGallery;
+use App\Models\Route;
 use App\Models\Sponsor;
+use App\Support\Seo;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\AboutPage;
-use App\Models\Route;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HomeController extends Controller
 {
@@ -158,7 +159,6 @@ class HomeController extends Controller
                 'results_url',
             ]);
 
-
         /*
          * Promocional de la carrera activa: inclusiones y kit de
          * recuperación marcados como "Destacar en página principal".
@@ -166,6 +166,7 @@ class HomeController extends Controller
         $featuredKit = $this->featuredKit();
 
         return Inertia::render('Welcome', [
+            'seo' => Seo::make(null, AboutPage::current()->text),
             'featuredKit' => $featuredKit,
             'races' => $races,
             'clubs' => $clubs,
@@ -214,6 +215,7 @@ class HomeController extends Controller
             ->get();
 
         return Inertia::render('Races', [
+            'seo' => Seo::make('Carreras y eventos', 'Calendario de carreras de Sonríe Corriendo: fechas, distancias, precios e inscripciones.', $races->first()?->banner),
             'events' => $races,
             'banners' => $banners,
         ]);
@@ -272,6 +274,7 @@ class HomeController extends Controller
             && filled($race->discount_registration_url);
 
         return Inertia::render('RaceShow', [
+            'seo' => Seo::make($race->name, $race->description ?: $this->raceSummary($race), $race->banner ?: $race->logo),
             'race' => $race,
             'hasDiscount' => $hasDiscount,
             'discountAmount' => $hasDiscount
@@ -306,6 +309,7 @@ class HomeController extends Controller
             ->get();
 
         return Inertia::render('Gallery', [
+            'seo' => Seo::make('Galería', 'Fotos de las carreras y eventos de Sonríe Corriendo.', $gallery->first()?->image),
             'gallery' => $gallery,
             'banners' => $banners,
         ]);
@@ -335,6 +339,7 @@ class HomeController extends Controller
             ]);
 
         return Inertia::render('GalleryShow', [
+            'seo' => Seo::make("Fotos de {$race->name}", "Galería de fotos de {$race->name}.", $gallery->first()?->image ?: $race->banner),
             'race' => $race->only([
                 'id',
                 'name',
@@ -360,6 +365,7 @@ class HomeController extends Controller
             ->get();
 
         return Inertia::render('Shop', [
+            'seo' => Seo::make('Tienda', 'Playeras, medallas y artículos para corredores de Sonríe Corriendo.', $products->first()?->image),
             'products' => $products,
             'banners' => $banners,
         ]);
@@ -373,6 +379,7 @@ class HomeController extends Controller
             ->firstOrFail();
 
         return Inertia::render('ProductShow', [
+            'seo' => Seo::make($product->name, $product->description, $product->image, 'product'),
             'product' => $product,
         ]);
     }
@@ -392,6 +399,7 @@ class HomeController extends Controller
             ->get();
 
         return Inertia::render('Clubs', [
+            'seo' => Seo::make('Clubes de corredores', 'Conoce los clubes de corredores que forman parte de Sonríe Corriendo.', $clubs->first()?->logo),
             'clubs' => $clubs,
             'banners' => $banners,
         ]);
@@ -405,6 +413,7 @@ class HomeController extends Controller
             ->firstOrFail();
 
         return Inertia::render('ClubShow', [
+            'seo' => Seo::make($club->name, $club->description ?: "Club de corredores {$club->name} {$club->city}.", $club->logo),
             'club' => $club,
         ]);
     }
@@ -447,6 +456,7 @@ class HomeController extends Controller
             ->get();
 
         return Inertia::render('Routes', [
+            'seo' => Seo::make('Rutas para correr', 'Rutas de entrenamiento con mapa, distancias y archivos GPX para descargar.', $routes->first()?->map_image),
             'routes' => $routes,
         ]);
     }
@@ -464,6 +474,7 @@ class HomeController extends Controller
         ]);
 
         return Inertia::render('RouteShow', [
+            'seo' => Seo::make($route->title, $route->description, $route->map_image ?: $route->media->firstWhere('type', 'image')?->file),
             'route' => $route,
         ]);
     }
@@ -482,6 +493,16 @@ class HomeController extends Controller
                 ?? Str::slug("{$route->title} {$data['label']}")).'.gpx',
             ['Content-Type' => 'application/gpx+xml'],
         );
+    }
+
+    /** Descripción de respaldo para una carrera sin descripción. */
+    private function raceSummary(Race $race): string
+    {
+        return collect([
+            $race->name,
+            $race->event_date ? Carbon::parse($race->event_date)->translatedFormat('j \\d\\e F \\d\\e Y') : null,
+            $race->location ?: $race->city,
+        ])->filter()->implode(' · ');
     }
 
     /**

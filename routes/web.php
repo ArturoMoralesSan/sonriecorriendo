@@ -29,6 +29,7 @@ use App\Http\Controllers\MercadoPagoController;
 use App\Http\Controllers\RaceCalendarController;
 use App\Http\Controllers\RaceDiscountCheckController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrafficTrackingController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,21 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| SEO: sitemap y robots (se generan con lo que hay en la base de datos)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/sitemap.xml', SitemapController::class)
+    ->name('sitemap');
+
+Route::get('/robots.txt', fn () => response(
+    "User-agent: *\nDisallow: /admin\nDisallow: /carrito\nDisallow: /pedidos\nDisallow: /settings\n\nSitemap: ".route('sitemap')."\n",
+    200,
+    ['Content-Type' => 'text/plain; charset=UTF-8'],
+))->name('robots');
 
 /*
 |--------------------------------------------------------------------------
@@ -176,11 +192,11 @@ Route::get('/pedidos', [OrderController::class, 'index'])
     ->name('customer.orders.index');
 
 Route::get('/pedidos/{sale}', [OrderController::class, 'show'])
-        ->middleware([
-            'auth',
-            'permission:orders.view',
-        ])
-        ->name('customer.orders.show');
+    ->middleware([
+        'auth',
+        'permission:orders.view',
+    ])
+    ->name('customer.orders.show');
 /*
 |--------------------------------------------------------------------------
 | Admin
