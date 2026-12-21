@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\User;
+use App\Support\Traffic\TrafficReport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -760,6 +761,10 @@ class DashboardController extends Controller
 
             'recentOrders' => $recentOrders,
 
+            'traffic' => $request->user()->can('traffic.view')
+                ? $this->trafficSummary($startDate, $endDate)
+                : null,
+
             'period' => [
                 'label' => $periodLabel,
                 'month' => $periodLabel,
@@ -767,6 +772,23 @@ class DashboardController extends Controller
                 'endDate' => $endDate->format('Y-m-d'),
             ],
         ]);
+    }
+
+    /**
+     * Resumen del contador de tráfico para las tarjetas del panel.
+     *
+     * @return array<string, mixed>
+     */
+    private function trafficSummary(Carbon $startDate, Carbon $endDate): array
+    {
+        $report = new TrafficReport($startDate, $endDate);
+
+        return [
+            ...$report->summary(),
+            'topSource' => $report->grouped('source', 1)[0]['name'] ?? null,
+            'topCountry' => $report->countries(1)[0]['name'] ?? null,
+            'timeline' => $report->timeline('day'),
+        ];
     }
 
     private function calculateGrowth(

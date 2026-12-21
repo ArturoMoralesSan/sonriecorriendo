@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\SaleController as AdminSaleController;
 use App\Http\Controllers\Admin\SponsorController;
 use App\Http\Controllers\Admin\SponsorPaymentController;
 use App\Http\Controllers\Admin\SponsorRaceController;
+use App\Http\Controllers\Admin\TrafficController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\Customer\OrderController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\MercadoPagoController;
 use App\Http\Controllers\RaceCalendarController;
 use App\Http\Controllers\RaceDiscountCheckController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\TrafficTrackingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +40,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Contador de tráfico (lo envía el navegador desde las páginas públicas)
+|--------------------------------------------------------------------------
+*/
+
+Route::post('/visita', [TrafficTrackingController::class, 'store'])
+    ->middleware('throttle:120,1')
+    ->name('traffic.track');
+
+Route::post('/visita/duracion', [TrafficTrackingController::class, 'duration'])
+    ->middleware('throttle:120,1')
+    ->name('traffic.duration');
 
 /*
 |--------------------------------------------------------------------------
@@ -185,6 +201,16 @@ Route::middleware(['auth', 'verified'])
         Route::get('dashboard', [DashboardController::class, 'index'])
             ->name('dashboard')
             ->middleware('permission:dashboard.view');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Tráfico del sitio
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('traffic', [TrafficController::class, 'index'])
+            ->name('traffic.index')
+            ->middleware('permission:traffic.view');
 
         /*
         |--------------------------------------------------------------------------

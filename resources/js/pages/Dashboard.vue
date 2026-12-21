@@ -6,6 +6,7 @@ import {
 } from '@inertiajs/vue3'
 import type { ApexOptions } from 'apexcharts'
 import {
+    Activity,
     ArrowUpRight,
     CalendarDays,
     ChevronRight,
@@ -69,6 +70,24 @@ interface RecentOrder {
     date: string
 }
 
+interface DashboardTraffic {
+    visits: number
+    visitors: number
+    views: number
+    avgDuration: number
+    newVisitors: number
+    growth: {
+        visits: number
+        visitors: number
+    }
+    topSource: string | null
+    topCountry: string | null
+    timeline: {
+        label: string
+        visits: number
+    }[]
+}
+
 interface DashboardPeriod {
     label: string
     month: string
@@ -85,7 +104,50 @@ const props = defineProps<{
     registrationsTotal?: number
     recentOrders?: RecentOrder[]
     period?: DashboardPeriod
+    traffic?: DashboardTraffic | null
 }>()
+
+/* =========================================================
+   TRÁFICO DEL SITIO
+========================================================= */
+
+const formatDuration = (seconds: number) => {
+    if (seconds < 60) {
+        return `${seconds} s`
+    }
+
+    const minutes = Math.floor(seconds / 60)
+    const rest = seconds % 60
+
+    return rest ? `${minutes} min ${rest} s` : `${minutes} min`
+}
+
+const trafficSeries = computed(() => [
+    {
+        name: 'Visitas',
+        data: (props.traffic?.timeline ?? []).map((point) => point.visits),
+    },
+])
+
+const trafficChartOptions = computed<ApexOptions>(() => ({
+    chart: {
+        type: 'area',
+        sparkline: { enabled: true },
+        fontFamily: 'Inter, sans-serif',
+    },
+    colors: ['#18B89A'],
+    stroke: { curve: 'smooth', width: 2 },
+    fill: {
+        type: 'gradient',
+        gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02 },
+    },
+    xaxis: {
+        categories: (props.traffic?.timeline ?? []).map((point) => point.label),
+    },
+    tooltip: {
+        y: { formatter: (value: number) => `${value} visitas` },
+    },
+}))
 
 /* =========================================================
    FILTRO DE FECHAS
@@ -1003,6 +1065,103 @@ const paymentMethodChartOptions = computed<ApexOptions>(
                     </span>
                 </div>
             </article>
+        </section>
+
+        <!-- =================================================
+             TRÁFICO DEL SITIO
+        ================================================== -->
+
+        <section
+            v-if="traffic"
+            class="dashboard-card"
+            style="margin-bottom: 20px;"
+        >
+            <div class="dashboard-card-header">
+                <div>
+                    <h2 class="dashboard-card-title">
+                        Tráfico del sitio
+                    </h2>
+
+                    <p class="dashboard-card-subtitle">
+                        Visitas a las páginas públicas en el periodo
+                    </p>
+                </div>
+
+                <Link
+                    :href="admin.traffic.index({ query: { start_date: period?.startDate, end_date: period?.endDate } }).url"
+                    class="view-all-link"
+                >
+                    Ver reporte completo
+                    <ChevronRight :size="14" />
+                </Link>
+            </div>
+
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                    gap: 16px;
+                    padding: 16px 22px 6px;
+                "
+            >
+                <div class="stat-content">
+                    <span class="stat-label">
+                        <Activity :size="13" style="display: inline; vertical-align: -2px;" />
+                        Visitas
+                    </span>
+                    <strong class="stat-value">
+                        {{ traffic.visits.toLocaleString('es-MX') }}
+                    </strong>
+                    <span
+                        class="stat-growth"
+                        :class="growthClass(traffic.growth.visits)"
+                        style="align-self: flex-start;"
+                    >
+                        <TrendingUp v-if="traffic.growth.visits >= 0" :size="14" />
+                        <TrendingDown v-else :size="14" />
+                        {{ formatPercentage(traffic.growth.visits) }}
+                    </span>
+                </div>
+
+                <div class="stat-content">
+                    <span class="stat-label">Visitantes únicos</span>
+                    <strong class="stat-value">
+                        {{ traffic.visitors.toLocaleString('es-MX') }}
+                    </strong>
+                    <span class="stat-description">
+                        {{ traffic.newVisitors.toLocaleString('es-MX') }} nuevos
+                    </span>
+                </div>
+
+                <div class="stat-content">
+                    <span class="stat-label">Tiempo promedio</span>
+                    <strong class="stat-value">
+                        {{ formatDuration(traffic.avgDuration) }}
+                    </strong>
+                    <span class="stat-description">
+                        {{ traffic.views.toLocaleString('es-MX') }} páginas vistas
+                    </span>
+                </div>
+
+                <div class="stat-content">
+                    <span class="stat-label">Llegan más desde</span>
+                    <strong class="stat-value" style="font-size: 20px;">
+                        {{ traffic.topSource ?? '—' }}
+                    </strong>
+                    <span class="stat-description">
+                        País principal: {{ traffic.topCountry ?? '—' }}
+                    </span>
+                </div>
+            </div>
+
+            <div style="padding: 0 10px 10px;">
+                <VueApexCharts
+                    type="area"
+                    height="90"
+                    :options="trafficChartOptions"
+                    :series="trafficSeries"
+                />
+            </div>
         </section>
 
         <!-- =================================================

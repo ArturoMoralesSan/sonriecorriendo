@@ -74,6 +74,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'mercadopago/webhook',
+            // Contador de tráfico: solo registra visitas anónimas.
+            'visita',
+            'visita/duracion',
         ]);
     })
 

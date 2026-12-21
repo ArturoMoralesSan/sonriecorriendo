@@ -2,11 +2,13 @@
 import { Link, usePage } from '@inertiajs/vue3';
 
 import {
+    Activity,
     BadgeCheck,
     BookOpen,
     BriefcaseBusiness,
     Building2,
     CalendarDays,
+    ChartLine,
     CircleUserRound,
     CreditCard,
     Handshake,
@@ -79,11 +81,13 @@ const menus = page.props.menus as Menu[];
 
 /** Íconos que puede usar el menú (columna `icon` de menus y links). */
 const icons: Record<string, LucideIcon> = {
+    Activity,
     BadgeCheck,
     BookOpen,
     BriefcaseBusiness,
     Building2,
     CalendarDays,
+    ChartLine,
     CircleUserRound,
     CreditCard,
     Handshake,

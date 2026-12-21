@@ -29,3 +29,15 @@ Artisan::command('races:sync-status', function () {
 Schedule::command('races:sync-status')
     ->everyMinute()
     ->withoutOverlapping();
+
+/*
+|--------------------------------------------------------------------------
+| Limpieza del contador de tráfico
+|--------------------------------------------------------------------------
+|
+| Borra las visitas con más de 18 meses (PageVisit::RETENTION_MONTHS).
+|
+*/
+
+Schedule::command('model:prune', ['--model' => [\App\Models\PageVisit::class]])
+    ->daily();

@@ -29,6 +29,31 @@ class MenuSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
+        | Tráfico del sitio
+        |--------------------------------------------------------------------------
+        */
+
+        $traffic = Menu::updateOrCreate(
+            ['name' => 'Tráfico'],
+            [
+                'icon' => 'ChartLine',
+                'order' => 1,
+                'route' => null,
+                'is_submenu' => true,
+            ]
+        );
+
+        $this->link(
+            $traffic,
+            'Visitas del sitio',
+            'Activity',
+            1,
+            'admin.traffic.index',
+            'traffic.view'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
         | Carreras
         |--------------------------------------------------------------------------
         */
